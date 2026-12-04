@@ -8,6 +8,7 @@ from pathlib import Path
 from string import Template
 
 from markdown_it import MarkdownIt
+from build_demo import build_demo
 
 ROOT = Path(__file__).resolve().parents[1]
 MANUAL = ROOT / "docs/manual"
@@ -114,6 +115,7 @@ def build():
     search = [{"title": p["title"], "url": p["slug"] + ".html", "description": p["description"],
                "text": p["title"] + " " + p["content"]} for p in pages]
     (assets_out / "search-index.js").write_text("window.LARAVEL_YI_SEARCH=" + json.dumps(search, ensure_ascii=False) + ";\n", encoding="utf-8")
+    build_demo()
     print(json.dumps({"pages": len(pages), "output": str(OUTPUT)}, ensure_ascii=False))
 
 

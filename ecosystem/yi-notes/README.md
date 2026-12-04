@@ -2,6 +2,10 @@
 
 [English](README.en.md) · [Laravel 易](../../README.md) · [在线手册](https://qinsx2002.github.io/laravel-yi/yi-notes.html)
 
+**[打开在线演示 →](https://qinsx2002.github.io/laravel-yi/demo/yi-notes/)**
+
+无需安装，可体验编辑、保存、搜索、归档和导入导出。演示使用当前浏览器的 IndexedDB，数据不上传，不与其他访客共享；清除站点数据会删除演示笔记。顶部「恢复演示」可在确认后恢复三篇指南。GitHub Pages 演示未运行易语言后端，不用于原生性能测试。
+
 基于 **Laravel 易** 的个人 Markdown 知识工作台，验证易语言从 HTTP 框架走向真实 Web 应用的完整路径。一个原生 Windows 程序提供网页、API 和 SQLite 数据读写，运行时无需 Node、Python、PHP 或云服务。
 
 ![易笺工作台](docs/assets/workspace.png)
@@ -87,7 +91,7 @@ CHROME_PATH=/usr/bin/google-chrome node tests/browser.mjs http://127.0.0.1:18765
 
 面向单人、本机使用，默认只监听 `127.0.0.1`，沿用框架同步单线程、短连接实现。没有账号隔离、协同或 TLS，不作为多人公网服务交付。
 
-内容只存于 SQLite，`localStorage` 仅记录主题和选中笔记编号。停止程序后复制 SQLite 文件可完整备份与恢复；JSON 备份可读但本版没有 JSON 导入入口。Markdown 导入导出适合单篇迁移。页面不加载远程字体、脚本或 Markdown 图片。
+原生版内容只存于 SQLite，`localStorage` 仅记录主题和选中笔记编号。停止程序后复制 SQLite 文件可完整备份与恢复；JSON 备份可读但本版没有 JSON 导入入口。Markdown 导入导出适合单篇迁移。页面不加载远程字体、脚本或 Markdown 图片。
 
 本项目研究人工智能时代下旧易语言能力的 Web 表现。测试失败与性能局限同样是成果，不能用静态界面或虚构返回代替真实链路。
 

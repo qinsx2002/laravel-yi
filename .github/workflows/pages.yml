@@ -10,6 +10,7 @@ on:
       - "README.en.md"
       - "public/docs/**"
       - "tools/build_docs.py"
+      - "tools/build_demo.py"
       - "tools/docs/**"
       - "tests/check_docs.py"
       - "tests/check_performance.py"
@@ -45,6 +46,10 @@ jobs:
           python-version: "3.11"
       - name: Install documentation dependencies
         run: python -m pip install -r requirements-dev.txt
+      - name: Set up Node for demo regression
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
       - name: Build and verify documentation
         run: |
           python tools/build_docs.py
@@ -52,6 +57,8 @@ jobs:
           python tests/check_performance.py
           python ecosystem/yi-notes/tools/check.py
           touch public/docs/.nojekyll
+      - name: Verify browser demo
+        run: timeout 60s node ecosystem/yi-notes/tests/demo.mjs "$RUNNER_TEMP/yi-notes-demo-check"
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

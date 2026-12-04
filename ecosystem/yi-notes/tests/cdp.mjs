@@ -23,6 +23,7 @@ export async function chromeSession() {
   await new Promise(resolve => websocket.addEventListener('open', resolve, { once: true }));
   const pending = new Map();
   const errors = [];
+  const requests = [];
   let sequence = 0;
   websocket.addEventListener('message', event => {
     const message = JSON.parse(event.data);
@@ -33,12 +34,13 @@ export async function chromeSession() {
       else resolve(message.result);
     }
     if (message.method === 'Runtime.exceptionThrown') errors.push(message.params.exceptionDetails);
+    if (message.method === 'Network.requestWillBeSent') requests.push(message.params.request.url);
   });
   const send = (method, params = {}, sessionId) => new Promise((resolve, reject) => {
     const id = ++sequence; pending.set(id, { resolve, reject });
     websocket.send(JSON.stringify({ id, method, params, sessionId }));
   });
-  return { send, errors, close: async () => {
+  return { send, errors, requests, close: async () => {
     await send('Browser.close');
     await new Promise(resolve => chrome.exitCode !== null ? resolve() : chrome.once('exit', resolve));
     websocket.close();
@@ -46,8 +48,8 @@ export async function chromeSession() {
   } };
 }
 
-export async function connectPage(session, origin) {
-  const { targetId } = await session.send('Target.createTarget', { url: 'about:blank' });
+export async function connectPage(session, origin, options = {}) {
+  const { targetId } = await session.send('Target.createTarget', { url: 'about:blank', ...options });
   const { sessionId } = await session.send('Target.attachToTarget', { targetId, flatten: true });
   const send = (method, params) => session.send(method, params, sessionId);
   const evaluate = async expression => {
@@ -56,6 +58,7 @@ export async function connectPage(session, origin) {
     return result.result.value;
   };
   await send('Page.enable'); await send('Runtime.enable');
+  await send('Network.enable');
   await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
   await send('Page.navigate', { url: origin });
   const wait = async expression => {
@@ -66,7 +69,7 @@ export async function connectPage(session, origin) {
     }
   };
   await wait(`document.documentElement?.dataset.ready==='1'`);
-  return { send, evaluate, wait, click: async selector => {
+  return { targetId, send, evaluate, wait, click: async selector => {
     await evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`);
     await pause(30);
     await wait(`document.querySelector('#workspace-root').getAttribute('aria-busy')==='false'`);

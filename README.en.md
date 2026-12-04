@@ -2,6 +2,8 @@
 
 [English](README.en.md) · [简体中文（默认）](README.md)
 
+[Try Yi Notes online](https://qinsx2002.github.io/laravel-yi/demo/yi-notes/): edit, save and export notes directly in your browser. This GitHub Pages demo stores data in your browser; it does not run the native E language backend.
+
 [![Documentation deployment](https://github.com/qinsx2002/laravel-yi/actions/workflows/pages.yml/badge.svg)](https://github.com/qinsx2002/laravel-yi/actions/workflows/pages.yml) · [Online documentation](https://qinsx2002.github.io/laravel-yi/)
 
 Laravel Yi is a small Laravel-style web framework implemented in native Yi (E language). It explores how an older language runtime performs with synchronous networking and SQLite on 32-bit Windows. Version `0.1.0` provides a runnable HTTP request pipeline and a notes API.

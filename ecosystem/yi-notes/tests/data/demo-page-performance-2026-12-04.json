@@ -1,0 +1,304 @@
+{
+ "page": "public/docs/demo/yi-notes/index.html",
+ "partial": false,
+ "results": [
+  {
+   "w": 1440,
+   "rows": [
+    {
+     "name": "host CPU load (before/after)",
+     "value": "3/1 %",
+     "verdict": "PASS",
+     "note": ""
+    },
+    {
+     "name": "total transfer",
+     "value": "106.1 KiB",
+     "verdict": "PASS",
+     "note": "html 1.6K  css 5.4K  js 42.2K  font 54K  img 0.9K  other 2K"
+    },
+    {
+     "name": "requests",
+     "value": 20,
+     "verdict": "PASS",
+     "note": "19 by load"
+    },
+    {
+     "name": "images bytes",
+     "value": "0.9 KiB",
+     "verdict": "PASS",
+     "note": "2 files"
+    },
+    {
+     "name": "largest image",
+     "value": "0.4 KiB",
+     "verdict": "PASS",
+     "note": "assets/brand.svg"
+    },
+    {
+     "name": "JS parsed",
+     "value": "131 KiB",
+     "verdict": "PASS",
+     "note": "12 files, 42.2K gz"
+    },
+    {
+     "name": "CSS",
+     "value": "5.4 KiB",
+     "verdict": "PASS",
+     "note": "2 files"
+    },
+    {
+     "name": "font families",
+     "value": 1,
+     "verdict": "PASS",
+     "note": "Host Grotesk"
+    },
+    {
+     "name": "font files",
+     "value": 1,
+     "verdict": "PASS",
+     "note": "54K"
+    },
+    {
+     "name": "font bytes",
+     "value": "54 KiB",
+     "verdict": "PASS",
+     "note": ""
+    },
+    {
+     "name": "images without width+height",
+     "value": 0,
+     "verdict": "PASS",
+     "note": ""
+    },
+    {
+     "name": "below-fold images not lazy",
+     "value": 0,
+     "verdict": "PASS",
+     "note": ""
+    },
+    {
+     "name": "oversized images (natural > 2.2x shown)",
+     "value": 0,
+     "verdict": "PASS",
+     "note": ""
+    },
+    {
+     "name": "WebGL live at load",
+     "value": 0,
+     "verdict": "PASS",
+     "note": ""
+    },
+    {
+     "name": "WebGL live at bottom",
+     "value": 0,
+     "verdict": "PASS",
+     "note": ""
+    },
+    {
+     "name": "WebGL peak live",
+     "value": 0,
+     "verdict": "PASS",
+     "note": "0 contexts made in all"
+    },
+    {
+     "name": "long tasks",
+     "value": 0,
+     "verdict": "PASS",
+     "note": "runs 3, 0..1, max 58ms"
+    },
+    {
+     "name": "blocking time",
+     "value": "0 ms",
+     "verdict": "PASS",
+     "note": "runs 3, 0..8 ms; at load 0ms"
+    },
+    {
+     "name": "FCP (CPU, relative)",
+     "value": "168 ms",
+     "verdict": "PASS",
+     "note": "runs 3, 52..172"
+    },
+    {
+     "name": "LCP (CPU, relative)",
+     "value": "416 ms",
+     "verdict": "PASS",
+     "note": "runs 3, 148..416, p"
+    },
+    {
+     "name": "layout shift",
+     "value": "0.000",
+     "verdict": "PASS",
+     "note": "runs 3, 0.000..0.000; at load 0.000"
+    },
+    {
+     "name": "modules loaded, never mounted",
+     "value": 0,
+     "verdict": "PASS",
+     "note": ""
+    },
+    {
+     "name": "broken requests",
+     "value": 0,
+     "verdict": "PASS",
+     "note": ""
+    },
+    {
+     "name": "page height",
+     "value": "1 screens",
+     "verdict": "PASS",
+     "note": "DOM 263 nodes"
+    }
+   ]
+  },
+  {
+   "w": 390,
+   "rows": [
+    {
+     "name": "host CPU load (before/after)",
+     "value": "3/1 %",
+     "verdict": "PASS",
+     "note": ""
+    },
+    {
+     "name": "total transfer",
+     "value": "105.2 KiB",
+     "verdict": "PASS",
+     "note": "html 1.6K  css 5.4K  js 42.2K  font 54K  img 0.4K  other 1.6K"
+    },
+    {
+     "name": "requests",
+     "value": 18,
+     "verdict": "PASS",
+     "note": "17 by load"
+    },
+    {
+     "name": "images bytes",
+     "value": "0.4 KiB",
+     "verdict": "PASS",
+     "note": "1 files"
+    },
+    {
+     "name": "largest image",
+     "value": "0.4 KiB",
+     "verdict": "PASS",
+     "note": "assets/brand.svg"
+    },
+    {
+     "name": "JS parsed",
+     "value": "131 KiB",
+     "verdict": "PASS",
+     "note": "12 files, 42.2K gz"
+    },
+    {
+     "name": "CSS",
+     "value": "5.4 KiB",
+     "verdict": "PASS",
+     "note": "2 files"
+    },
+    {
+     "name": "font families",
+     "value": 1,
+     "verdict": "PASS",
+     "note": "Host Grotesk"
+    },
+    {
+     "name": "font files",
+     "value": 1,
+     "verdict": "PASS",
+     "note": "54K"
+    },
+    {
+     "name": "font bytes",
+     "value": "54 KiB",
+     "verdict": "PASS",
+     "note": ""
+    },
+    {
+     "name": "images without width+height",
+     "value": 0,
+     "verdict": "PASS",
+     "note": ""
+    },
+    {
+     "name": "below-fold images not lazy",
+     "value": 0,
+     "verdict": "PASS",
+     "note": ""
+    },
+    {
+     "name": "oversized images (natural > 2.2x shown)",
+     "value": 0,
+     "verdict": "PASS",
+     "note": ""
+    },
+    {
+     "name": "WebGL live at load",
+     "value": 0,
+     "verdict": "PASS",
+     "note": ""
+    },
+    {
+     "name": "WebGL live at bottom",
+     "value": 0,
+     "verdict": "PASS",
+     "note": ""
+    },
+    {
+     "name": "WebGL peak live",
+     "value": 0,
+     "verdict": "PASS",
+     "note": "0 contexts made in all"
+    },
+    {
+     "name": "long tasks",
+     "value": 0,
+     "verdict": "PASS",
+     "note": "runs 3, 0..0, max 0ms"
+    },
+    {
+     "name": "blocking time",
+     "value": "0 ms",
+     "verdict": "PASS",
+     "note": "runs 3, 0..0 ms; at load 0ms"
+    },
+    {
+     "name": "FCP (CPU, relative)",
+     "value": "48 ms",
+     "verdict": "PASS",
+     "note": "runs 3, 48..52"
+    },
+    {
+     "name": "LCP (CPU, relative)",
+     "value": "116 ms",
+     "verdict": "PASS",
+     "note": "runs 3, 112..124, p"
+    },
+    {
+     "name": "layout shift",
+     "value": "0.000",
+     "verdict": "PASS",
+     "note": "runs 3, 0.000..0.000; at load 0.000"
+    },
+    {
+     "name": "modules loaded, never mounted",
+     "value": 0,
+     "verdict": "PASS",
+     "note": ""
+    },
+    {
+     "name": "broken requests",
+     "value": 0,
+     "verdict": "PASS",
+     "note": ""
+    },
+    {
+     "name": "page height",
+     "value": "1 screens",
+     "verdict": "PASS",
+     "note": "DOM 263 nodes"
+    }
+   ]
+  }
+ ]
+}

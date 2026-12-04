@@ -2,6 +2,8 @@
 
 [简体中文（默认）](README.md) · [English](README.en.md)
 
+[在线体验易笺 Yi Notes](https://qinsx2002.github.io/laravel-yi/demo/yi-notes/)：打开即可编辑、保存和导出笔记。演示数据仅保存在当前浏览器，不运行易语言后端。
+
 [![文档站部署](https://github.com/qinsx2002/laravel-yi/actions/workflows/pages.yml/badge.svg)](https://github.com/qinsx2002/laravel-yi/actions/workflows/pages.yml) · [在线文档](https://qinsx2002.github.io/laravel-yi/)
 
 Laravel 易是用原生易语言编写的 Laravel 风格最小 Web 框架，用于探寻旧时代易语言、Windows 32 位同步网络与 SQLite 条件下的框架表现。当前版本为 `0.1.0`，提供一条可实际运行的 HTTP 请求链路和笔记 API。
