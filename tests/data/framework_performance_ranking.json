@@ -1,0 +1,106 @@
+{
+  "interpretation": "按记录的成功 RPS 排序；官方云端与本机工作负载不同，名次不代表同环境性能差距。",
+  "ranking": [
+    {
+      "rank": 1,
+      "framework": "Laravel Rust",
+      "rps": 1774,
+      "p50_ms": 65,
+      "p95_ms": 112,
+      "p99_ms": 137,
+      "ram_reported": "179M",
+      "source_kind": "official",
+      "source": "https://laravel.com/blog/laravel-rust-benchmark",
+      "aggregation": "best complete error-free 10-second window"
+    },
+    {
+      "rank": 2,
+      "framework": "Rocket",
+      "rps": 1623,
+      "p50_ms": 110,
+      "p95_ms": 173,
+      "p99_ms": 213,
+      "ram_reported": "146M",
+      "source_kind": "official",
+      "source": "https://laravel.com/blog/laravel-rust-benchmark",
+      "aggregation": "best complete error-free 10-second window"
+    },
+    {
+      "rank": 3,
+      "framework": "Beego",
+      "rps": 1596,
+      "p50_ms": 275,
+      "p95_ms": 685,
+      "p99_ms": 940,
+      "ram_reported": "159M",
+      "source_kind": "official",
+      "source": "https://laravel.com/blog/laravel-rust-benchmark",
+      "aggregation": "best complete error-free 10-second window"
+    },
+    {
+      "rank": 4,
+      "framework": "Laravel Go",
+      "rps": 1294,
+      "p50_ms": 120,
+      "p95_ms": 220,
+      "p99_ms": 299,
+      "ram_reported": "380M",
+      "source_kind": "official",
+      "source": "https://laravel.com/blog/laravel-rust-benchmark",
+      "aggregation": "best complete error-free 10-second window"
+    },
+    {
+      "rank": 5,
+      "framework": "Rails",
+      "rps": 253,
+      "p50_ms": 121,
+      "p95_ms": 264,
+      "p99_ms": 283,
+      "ram_reported": "252M",
+      "source_kind": "official",
+      "source": "https://laravel.com/blog/laravel-rust-benchmark",
+      "aggregation": "best complete error-free 10-second window"
+    },
+    {
+      "rank": 6,
+      "framework": "Django",
+      "rps": 183,
+      "p50_ms": 689,
+      "p95_ms": 946,
+      "p99_ms": 987,
+      "ram_reported": "147M",
+      "source_kind": "official",
+      "source": "https://laravel.com/blog/laravel-rust-benchmark",
+      "aggregation": "best complete error-free 10-second window"
+    },
+    {
+      "rank": 7,
+      "framework": "Laravel PHP",
+      "rps": 97,
+      "p50_ms": 1995,
+      "p95_ms": 2634,
+      "p99_ms": 2707,
+      "ram_reported": "481M",
+      "source_kind": "official",
+      "source": "https://laravel.com/blog/laravel-rust-benchmark",
+      "aggregation": "best complete error-free 10-second window"
+    },
+    {
+      "rank": 8,
+      "framework": "Laravel 易",
+      "rps": 43.62,
+      "p50_ms": 180.82,
+      "p95_ms": 196.64,
+      "p99_ms": 205.1,
+      "ram_reported": "11.41 MiB",
+      "source_kind": "native_local",
+      "source": "tests/data/native-benchmark-2026-12-04/windows-final.json",
+      "aggregation": "median of three error-free 2-second windows; peak working set",
+      "route": "/api/notes",
+      "dataset_rows": 1000,
+      "concurrency": 8,
+      "samples": 3,
+      "errors": 0
+    }
+  ]
+}

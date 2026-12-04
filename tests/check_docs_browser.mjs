@@ -15,7 +15,8 @@ const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'laravel-yi-docs-regressio
 const checks = [];
 const errors = [];
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
-const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css' };
+const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.csv': 'text/csv' };
 const server = http.createServer((request, response) => {
   const target = path.resolve(root, '.' + decodeURIComponent(new URL(request.url, 'http://localhost').pathname));
   if (!target.startsWith(root + path.sep) || !fs.existsSync(target)) {
@@ -97,6 +98,19 @@ async function layouts(send, evaluate) {
   record('Escape 收起手机目录', await evaluate(`document.querySelector('[data-toggle-navigation]').getAttribute('aria-expanded')==='false'`));
 }
 
+async function performancePage(send, evaluate) {
+  await send('Page.navigate', { url: origin + '/experiments.html' });
+  while (!(await evaluate(`document.readyState==='complete'&&location.pathname==='/experiments.html'`))) await pause(30);
+  record('实验页三张图加载完成', await evaluate(`document.querySelectorAll('article img').length===3&&[...document.querySelectorAll('article img')].every(img=>img.complete&&img.naturalWidth>0)`));
+  record('统一表显示八框架及易语言成绩', await evaluate(`document.querySelector('article table tbody').rows.length===8&&document.querySelector('article table tbody tr:last-child').textContent.includes('43.62')`));
+  record('排行数据可下载并与表格一致', await evaluate(`fetch('assets/framework_performance_ranking.json').then(r=>r.json()).then(data=>data.ranking.length===8&&data.ranking[7].rps===43.62)`));
+  for (const [width, height] of [[1440, 900], [1024, 768], [820, 1180], [768, 1024], [390, 844]]) {
+    await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 600 });
+    await pause(30);
+    record(`实验页 ${width}px 图片和页面无横向溢出`, await evaluate(`document.documentElement.scrollWidth<=innerWidth&&[...document.querySelectorAll('article img')].every(img=>img.getBoundingClientRect().right<=innerWidth)`));
+  }
+}
+
 try {
   const send = await connect();
   const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
@@ -115,6 +129,7 @@ try {
   while (!(await evaluate(`document.readyState==='complete'&&!!window.LARAVEL_YI_SEARCH`))) await pause(30);
   await interactions(page, evaluate);
   await layouts(page, evaluate);
+  await performancePage(page, evaluate);
   record('无浏览器未捕获异常', errors.length === 0);
 } catch (error) {
   errors.push(error.stack);

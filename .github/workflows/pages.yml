@@ -5,11 +5,17 @@ on:
     branches: [main]
     paths:
       - "docs/**"
+      - "README.md"
+      - "README.en.md"
       - "public/docs/**"
       - "tools/build_docs.py"
       - "tools/docs/**"
       - "tests/check_docs.py"
+      - "tests/check_performance.py"
       - "tests/data/laravel_rust_public_benchmarks.json"
+      - "tests/data/framework_performance_ranking.json"
+      - "tests/data/native-benchmark-2026-12-04/**"
+      - "assets/performance/**"
       - "requirements-dev.txt"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
@@ -42,6 +48,7 @@ jobs:
         run: |
           python tools/build_docs.py
           python tests/check_docs.py
+          python tests/check_performance.py
           touch public/docs/.nojekyll
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

@@ -10,6 +10,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib import font_manager
+from performance_comparison import COMPARISON_NOTE, comparison_ranking
 
 COLORS = ("#B42318", "#175CD3", "#039855", "#7A5AF8", "#DC6803")
 
@@ -157,6 +158,32 @@ def plot_official_reference(reference, output):
     finish_figure(figure, output / "性能对比-官方基准")
 
 
+def plot_framework_ranking(ranking, output):
+    labels = [f"{row['rank']}. {row['framework']}" for row in ranking]
+    values = [row["rps"] for row in ranking]
+    colors = ["#039855" if row["source_kind"] == "native_local" else "#175CD3"
+              if row["framework"] == "Laravel Rust" else "#DC6803"
+              if row["framework"] == "Laravel PHP" else "#98A2B3" for row in ranking]
+    figure, axis = plt.subplots(figsize=(10.6, 6.9))
+    bars = axis.barh(labels, values, color=colors, height=.66)
+    axis.invert_yaxis()
+    axis.set_xlim(0, max(values) * 1.18)
+    axis.set_title("跨框架吞吐排行 · Laravel 易 0.1.0 加入", pad=16)
+    axis.set_xlabel("成功请求 / 秒（RPS）")
+    axis.grid(axis="x", alpha=.7)
+    axis.set_axisbelow(True)
+    axis.bar_label(bars, labels=[f"{value:,.2f}".rstrip("0").rstrip(".")
+                                if isinstance(value, float) else f"{value:,}"
+                                for value in values], padding=5, fontsize=10)
+    figure.text(.04, .085, "灰 / 蓝 / 橙：Laravel 官方 Cloud + MySQL，最佳无错 10 秒窗口。",
+                fontsize=9, color="#475467")
+    figure.text(.04, .055, "绿色：Laravel 易 本机 Windows + SQLite，1000 条笔记、并发 8，三次中位数。",
+                fontsize=9, color="#039855")
+    figure.text(.04, .025, COMPARISON_NOTE, fontsize=9, color="#475467")
+    figure.tight_layout(pad=2, rect=(0, .11, 1, 1))
+    finish_figure(figure, output / "性能对比-统一排行", use_tight_layout=False)
+
+
 def plot_independent_and_native(reference, summary, output):
     community = reference["independent_hetzner"]["results"]
     native = [summary.get(("/api/notes", 1000, level), {}) for level in (1, 4, 8)]
@@ -255,10 +282,16 @@ def main():
     plot_latency(summary, sizes, levels, args.output)
     plot_resources(summary, sizes, levels, args.output)
     reference = json.loads(args.reference_data.read_text(encoding="utf-8"))
+    ranking = comparison_ranking(reference, summary)
+    plot_framework_ranking(ranking, args.output)
+    ranking_data = {"interpretation": COMPARISON_NOTE, "ranking": ranking}
+    (args.output / "framework_performance_ranking.json").write_text(
+        json.dumps(ranking_data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     plot_official_reference(reference, args.output)
     plot_independent_and_native(reference, summary, args.output)
     plot_client_errors(data, args.output)
-    comparison = {"reference_sources": reference,
+    comparison = {"interpretation": COMPARISON_NOTE, "ranking": ranking,
+                  "reference_sources": reference,
                   "native_local": [
                       {"route": key[0], "dataset_rows": key[1], "concurrency": key[2], **value}
                       for key, value in sorted(summary.items()) if key[0] == "/api/notes"
@@ -272,7 +305,7 @@ def main():
     (args.output / "benchmark-summary.json").write_text(
         json.dumps(summary_data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"passed": data["passed"], "plots": ["性能-吞吐量.png", "性能-延迟.png", "性能-资源.png",
-                                                               "性能对比-官方基准.png", "性能对比-社区复测与本机.png",
+                                                               "性能对比-统一排行.png", "性能对比-官方基准.png", "性能对比-社区复测与本机.png",
                                                                "性能-客户端错误样本.png"],
                       "failed_samples": sum(row["errors"] for row in data["measurements"])},
                      ensure_ascii=False))

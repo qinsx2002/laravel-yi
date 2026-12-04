@@ -5,6 +5,7 @@ import base64
 import html
 import json
 from pathlib import Path
+from performance_comparison import comparison_ranking
 
 
 def read_json(path):
@@ -27,6 +28,17 @@ def official_table(reference):
     values = [[row["framework"], row["rps"], row["p50_ms"], row["p95_ms"], row["p99_ms"],
                row["ram_reported"]] for row in rows]
     return table(["框架", "RPS", "P50 (ms)", "P95 (ms)", "P99 (ms)", "内存（原文）"], values)
+
+
+def ranking_table(reference, summary):
+    grouped = {(row["route"], row["dataset_rows"], row["concurrency"]): row
+               for row in summary["results"]}
+    rows = comparison_ranking(reference, grouped)
+    values = [[row["rank"], row["framework"], row["rps"], row["p50_ms"], row["p95_ms"],
+               row["p99_ms"], row["ram_reported"],
+               "本机" if row["source_kind"] == "native_local" else "官方"] for row in rows]
+    return table(["排名", "框架", "RPS", "P50 (ms)", "P95 (ms)", "P99 (ms)",
+                  "内存（来源单位）", "来源"], values)
 
 
 def community_table(reference):
@@ -115,7 +127,10 @@ figure{{margin:18px 0 28px}}figure img{{display:block;width:100%;height:auto;bor
 .note{{border-left:4px solid var(--amber);background:#fffaeb;padding:14px 16px}}.good{{border-left-color:var(--green);background:#ecfdf3}}a{{color:var(--blue);overflow-wrap:anywhere}}code{{font-family:ui-monospace,monospace;background:#f2f4f7;padding:2px 4px;border-radius:4px}}
 footer{{color:var(--muted);padding:24px 0 50px}}@media(max-width:600px){{section{{padding:17px}}header{{padding:32px 22px}}}}
 </style></head><body><header><h1>Laravel 易：性能实测与公开基准</h1>
-<p>2026-12-04 · 原生易语言 Windows 32 位程序。本报告把官方云端基准、社区复测和本机实验分开呈现，保留测得的错误样本。</p></header><main>
+<p>2026-12-04 · 原生易语言 Windows 32 位程序。Laravel 易加入八框架吞吐排行，保留各行测量依据和全部错误样本。</p></header><main>
+<section><h2>跨框架性能排行</h2>{ranking_table(reference, summary)}
+<p>按记录的成功 RPS 排序。官方采用 Cloud + MySQL 的最佳无错 10 秒窗口；Laravel 易采用 Windows + SQLite、1000 条笔记、并发 8 的三次无错 2 秒窗口中位数。名次不代表同环境性能差距。</p>
+<p><a href="https://github.com/qinsx2002/laravel-yi">公开 MIT 仓库与中英文 README</a> · <a href="https://qinsx2002.github.io/laravel-yi/experiments.html">在线实验文档与图表</a>。</p></section>
 <section><h2>本机结果</h2><div class="cards">
 <div class="card"><b>{len(benchmark['measurements'])}</b><span>采样窗口</span></div>
 <div class="card"><b>{benchmark['passed']}</b><span>整轮状态</span></div>
@@ -133,8 +148,8 @@ footer{{color:var(--muted);padding:24px 0 50px}}@media(max-width:600px){{section
 {community_table(reference)}<p>Rust / Octane + FrankenPHP = {562.3/44.5:.1f}×；Rust / PHP-FPM = {562.3/31.0:.1f}×。所以约 12.6×对应 Octane，不是 PHP-FPM。</p></section>
 <section><h2>程序绘制的测量图表</h2>{plot_images}</section>
 <section><h2>错误样本与限制</h2><div class="note">{cell(initial_text)} 当前复测剩余的 {local_errors} 个错误工作线程都报告 Windows <code>WinError 10055</code> 套接字资源错误；该错误由本机 HTTP 客户端侧抛出，不是服务端 HTTP 状态码。没有将它们静默排除；汇总吞吐只取完整无错误窗口，并在图表中展示错误窗口数。{first_run_link}</div>
-<p>官方与社区基准是不同的 Linux/云端应用和 MySQL 工作负载，Laravel 易本机数据则是 Windows、32 位、SQLite、同步单线程、短时闭环连接测试。图表把它们放在不同分面且独立坐标轴；不能用它们推出同硬件快慢排名、生产容量或并发用户上限。</p>
-<p>易语言 5.93 IDE 与 TextECode 镜像编译环境构建的 EXE 已通过数据断言和重启持久化回归。本项目包含 MIT 许可文件与第三方来源说明；本轮没有发布或推送代码。</p>
+<p>官方与社区基准是不同的 Linux/云端应用和 MySQL 工作负载，Laravel 易本机数据则是 Windows、32 位、SQLite、同步单线程、短时闭环连接测试。统一排行按原始记录值排序，社区分面图使用独立坐标轴；它们不能推出同硬件速度比、生产容量或并发用户上限。</p>
+<p>易语言 5.93 IDE 与 TextECode 镜像编译环境构建的 EXE 已通过数据断言和重启持久化回归。本项目以 MIT 公开，包含许可证和第三方来源说明；文档由 GitHub Pages 托管。</p>
 </section><footer>公开来源与锁定快照：{sources_html(reference)}本机原始逐窗口 JSON/CSV、汇总和图表随本报告的验收目录一同保存。</footer></main></body></html>"""
 
 
@@ -151,6 +166,7 @@ def main():
     args = parser.parse_args()
     args.output.parent.mkdir(parents=True, exist_ok=True)
     images = [
+        (args.plots / "性能对比-统一排行.png", "八框架吞吐排行", "Laravel 易与七个官方框架按记录 RPS 排序，各行保留自己的测量环境。"),
         (args.plots / "性能-吞吐量.png", "本机吞吐", "分别显示轻量版本接口和全量笔记接口。"),
         (args.plots / "性能-延迟.png", "本机 P95 延迟", "1000 条笔记时，不同并发下完整集合读取的尾延迟。"),
         (args.plots / "性能-资源.png", "本机 CPU 与内存", "服务进程单核 CPU 占比和峰值工作集。"),

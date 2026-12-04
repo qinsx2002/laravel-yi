@@ -8,23 +8,24 @@ Laravel 易是用原生易语言编写的 Laravel 风格最小 Web 框架，用�
 
 ## 性能数据
 
-### Laravel 官方跨框架实测
+### 跨框架性能排行
 
-以下数据来自 Laravel 官方 [基准博文](https://laravel.com/blog/laravel-rust-benchmark)及其[复现仓库](https://github.com/laravel/laravel-framework-benchmarking-2026)。图表由本项目的 Matplotlib 脚本从版本化数据快照生成；吞吐按官方报告的最佳无 HTTP 错误 10 秒窗口排序。
+Laravel 易与 Laravel 官方 [基准博文](https://laravel.com/blog/laravel-rust-benchmark)中的七个框架一起按成功吞吐排序。Laravel 易采用原生 EXE 读取 1000 条笔记、并发 8 的实测成绩；图表由 Matplotlib 从[版本化排行数据](tests/data/framework_performance_ranking.json)生成。
 
-![Laravel 官方框架成功吞吐排行](assets/performance/official-laravel-throughput-ranking.png)
+![八个框架成功吞吐排行，包含 Laravel 易](assets/performance/framework-throughput-ranking.png)
 
-| 排名 | 框架 | 成功吞吐 (RPS) | P50 (ms) | P95 (ms) | P99 (ms) | 内存（来源原文） |
-| ---: | --- | ---: | ---: | ---: | ---: | ---: |
-| 1 | Laravel Rust | 1,774 | 65 | 112 | 137 | 179M |
-| 2 | Rocket | 1,623 | 110 | 173 | 213 | 146M |
-| 3 | Beego | 1,596 | 275 | 685 | 940 | 159M |
-| 4 | Laravel Go | 1,294 | 120 | 220 | 299 | 380M |
-| 5 | Rails | 253 | 121 | 264 | 283 | 252M |
-| 6 | Django | 183 | 689 | 946 | 987 | 147M |
-| 7 | Laravel PHP | 97 | 1,995 | 2,634 | 2,707 | 481M |
+| 排名 | 框架 | 成功吞吐 (RPS) | P50 (ms) | P95 (ms) | P99 (ms) | 内存（来源单位） | 数据来源 |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: | --- |
+| 1 | Laravel Rust | 1,774 | 65 | 112 | 137 | 179M | 官方 |
+| 2 | Rocket | 1,623 | 110 | 173 | 213 | 146M | 官方 |
+| 3 | Beego | 1,596 | 275 | 685 | 940 | 159M | 官方 |
+| 4 | Laravel Go | 1,294 | 120 | 220 | 299 | 380M | 官方 |
+| 5 | Rails | 253 | 121 | 264 | 283 | 252M | 官方 |
+| 6 | Django | 183 | 689 | 946 | 987 | 147M | 官方 |
+| 7 | Laravel PHP | 97 | 1,995 | 2,634 | 2,707 | 481M | 官方 |
+| 8 | **Laravel 易 0.1.0** | **43.62** | **180.82** | **196.64** | **205.10** | **11.41 MiB** | 本机 |
 
-官方应用实例配置为 1 vCPU / 4 GiB，每个应用使用独立 MySQL 8.4 数据库；k6 在 20 分钟内从 1 RPS 加压到 2,000 RPS。官方 PHP 版本使用 Laravel 13、Eloquent、Octane + FrankenPHP、PHP 8.5。以上是 Laravel 官方云端测试，不是 Laravel 易 的同机对比成绩。
+官方应用使用 Laravel Cloud Canada Central 的 1 vCPU / 4 GiB Pro、独立 MySQL 8.4 Pro，压测器为 2 vCPU / 8 GiB；k6 在 20 分钟内从 1 加压到 2,000 RPS，取最佳完整无错 10 秒窗口。Laravel PHP 使用 Laravel 13、Eloquent、Octane + FrankenPHP、PHP 8.5。Laravel 易使用本机 Windows + SQLite，取三次无错 2 秒窗口的中位数，内存为峰值工作集；上表按记录值展示名次，环境与工作负载差异详见[实验文档](https://qinsx2002.github.io/laravel-yi/experiments.html)。
 
 社区 [Hetzner 独立复测](https://github.com/hzeeshan/laravel-rust-bench)的 1 vCPU / 961 MiB 场景报告 Laravel Rust 562.3 RPS、Octane + FrankenPHP 44.5 RPS、nginx + PHP-FPM 31.0 RPS。Rust 对 Octane 约 12.6 倍，对 PHP-FPM 约 18.1 倍。该测试把应用、nginx 和 MySQL 放在同一台 Linux VPS，环境与官方测试及本项目均不同。
 
@@ -44,7 +45,7 @@ Windows 10、32 位易语言独立程序、本机 SQLite，`GET /api/notes` 全�
 
 完整实验覆盖 54 个窗口：3 种数据量、2 个路由、3 档并发、每项 3 次。其中 4 个 `/api/version` 并发 8 窗口出现 Windows 客户端 `WinError 10055` 套接字资源错误；因此整轮如实标为未通过。`/api/notes` 的 27 个窗口均无错误，错误原文和全部样本保存在[复测原始数据](tests/data/native-benchmark-2026-12-04/windows-final.json)；[首次测量数据](tests/data/native-benchmark-2026-12-04/windows-first-run-errors.json)也一并保留。
 
-两组测试使用不同应用、数据库、操作系统、服务器模型和负载方法。分面图采用各自坐标轴，只用于展示出处和量级，不构成性能名次或直接倍率比较。
+社区与本机分面图采用各自坐标轴；统一排行和分面图均保留各自测量口径，不据此计算跨环境加速倍数。
 
 ## 功能范围
 
