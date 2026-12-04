@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="description" content="Laravel 易 以 MIT License 许可发布，适合阅读、修改、分发及基于它开展实验。使用前请阅读仓库根目录的 `LICENSE`，第三方语法文件、开发工具和 Windows 运行时的来源见 `THIRD-PARTY-NOTICES.md`。">
+  <title>许可与贡献 · Laravel 易</title>
+  <link rel="stylesheet" href="assets/documentation.css">
+  <script src="assets/search-index.js" defer></script>
+  <script src="assets/documentation.js" defer></script>
+</head>
+<body class="documentation-body">
+  <a class="documentation-skip" href="#documentation-content">跳到正文</a>
+  <header class="documentation-header">
+    <a class="documentation-brand" href="index.html" aria-label="Laravel 易文档首页">Laravel <span>易</span></a>
+    <span class="documentation-header-rule"></span>
+    <span class="documentation-header-label">文档</span>
+    <span class="documentation-version">0.1</span>
+    <button class="documentation-search-trigger" type="button" data-open-search>搜索文档 <kbd>Ctrl K</kbd></button>
+    <a class="documentation-source" href="https://github.com/laravel/rust-framework/tree/0.x/docs" target="_blank" rel="noreferrer">上游参考 ↗</a>
+    <button class="documentation-theme" type="button" data-toggle-theme aria-label="切换颜色主题">◐</button>
+    <button class="documentation-menu" type="button" data-toggle-navigation aria-label="打开章节导航" aria-expanded="false">目录</button>
+  </header>
+  <div class="documentation-shell">
+    <aside class="documentation-sidebar" id="documentation-navigation" aria-label="文档章节"><section class="documentation-sidebar-group"><h2>开始使用</h2><a href="installation.html">安装</a><a href="structure.html">目录结构</a><a href="configuration.html">配置</a></section><section class="documentation-sidebar-group"><h2>架构概念</h2><a href="lifecycle.html">请求生命周期</a><a href="controllers.html">控制器与服务</a><a href="middleware.html">中间件</a></section><section class="documentation-sidebar-group"><h2>基础功能</h2><a href="routing.html">路由</a><a href="requests.html">请求</a><a href="responses.html">响应</a><a href="validation.html">验证</a><a href="console.html">命令行</a></section><section class="documentation-sidebar-group"><h2>数据库</h2><a href="database.html">数据库</a><a href="migrations.html">迁移</a></section><section class="documentation-sidebar-group"><h2>测试与发布</h2><a href="testing.html">测试</a><a href="experiments.html">数据与性能实验</a><a href="deployment.html">运行与发布</a></section><section class="documentation-sidebar-group"><h2>项目说明</h2><a href="scope.html">实现范围与上游依据</a><a href="licensing.html" aria-current="page">许可与贡献</a></section></aside>
+    <main class="documentation-main" id="documentation-content">
+      <div class="documentation-breadcrumb">文档 <span>/</span> 项目说明</div>
+      <article class="documentation-article"><h1 id="许可与贡献"><a href="#许可与贡献">许可与贡献</a></h1>
+<p>Laravel 易 以 MIT License 许可发布，适合阅读、修改、分发及基于它开展实验。使用前请阅读仓库根目录的 <code>LICENSE</code>，第三方语法文件、开发工具和 Windows 运行时的来源见 <code>THIRD-PARTY-NOTICES.md</code>。</p>
+<h2 id="项目在研究什么"><a href="#项目在研究什么">项目在研究什么</a></h2>
+<p>项目想在易语言和 Windows 32 位这一代工具约束下运行一条 Laravel 风格的 HTTP、路由、控制器、中间件与 SQLite 链路，并公开它能做什么、做不到什么、运行得多快、在哪里失败。现在的 0.1 MVP 是实验起点，不声称兼容 Laravel Rust 或 Laravel PHP。</p>
+<h2 id="复现与报告"><a href="#复现与报告">复现与报告</a></h2>
+<p>运行方式、数据检查和性能命令见<a href="installation.html">安装</a>、<a href="testing.html">测试</a>及<a href="experiments.html">数据与性能实验</a>。性能图由仓库内 Python 程序从原始 CSV/JSON 生成；图表不应脱离相应机器、exe 哈希、数据规模、并发与测量配置传播。</p>
+<p>报告失败时请保留原始异常、HTTP 状态、退出码和输入规模，随后定位真实原因。不要伪造通过、删掉最差样本或把静态检查描述成原生运行。</p>
+<h2 id="贡献准备"><a href="#贡献准备">贡献准备</a></h2>
+<p>复现检查和第三方许可要求见根目录 <code>CONTRIBUTING.md</code>。目前项目尚无公开托管地址、issue 收件入口、发布签名流程或维护人联络信息；这些由维护人决定后再添加，不使用未验证身份或个人资料替填。</p>
+</article>
+      <nav class="documentation-pagination" aria-label="相邻章节"><a class="" href="scope.html"><span>上一章</span>实现范围与上游依据</a></nav>
+      <footer class="documentation-footer">Laravel 易 · 原生易语言实现 · 独立项目，参考 Laravel 官方文档组织</footer>
+    </main>
+    <aside class="documentation-toc" aria-label="本页内容"><div>本页内容</div><a class="documentation-toc-h2" href="#项目在研究什么">项目在研究什么</a><a class="documentation-toc-h2" href="#复现与报告">复现与报告</a><a class="documentation-toc-h2" href="#贡献准备">贡献准备</a></aside>
+  </div>
+  <dialog class="documentation-search-dialog" aria-label="搜索文档">
+    <form method="dialog" class="documentation-search-head"><label for="documentation-query">搜索文档</label><button aria-label="关闭搜索">Esc</button></form>
+    <input id="documentation-query" type="search" placeholder="输入路由、数据库或命令名称" autocomplete="off">
+    <ul class="documentation-search-results" aria-live="polite"></ul>
+  </dialog>
+</body>
+</html>

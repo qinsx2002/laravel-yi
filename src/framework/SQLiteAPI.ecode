@@ -1,0 +1,46 @@
+.DLL命令 SQLite_打开, 整数型, "winsqlite3.dll", "sqlite3_open_v2"
+    .参数 路径, 文本型
+    .参数 连接, 整数型, 传址
+    .参数 标志, 整数型
+    .参数 虚拟文件系统, 整数型
+
+.DLL命令 SQLite_关闭, 整数型, "winsqlite3.dll", "sqlite3_close"
+    .参数 连接, 整数型
+
+.DLL命令 SQLite_准备, 整数型, "winsqlite3.dll", "sqlite3_prepare_v2"
+    .参数 连接, 整数型
+    .参数 SQL, 文本型
+    .参数 长度, 整数型
+    .参数 语句, 整数型, 传址
+    .参数 未使用SQL, 整数型
+
+.DLL命令 SQLite_绑定文本, 整数型, "winsqlite3.dll", "sqlite3_bind_text"
+    .参数 语句, 整数型
+    .参数 序号, 整数型
+    .参数 值, 文本型
+    .参数 长度, 整数型
+    .参数 析构器, 整数型
+
+.DLL命令 SQLite_执行, 整数型, "winsqlite3.dll", "sqlite3_step"
+    .参数 语句, 整数型
+
+.DLL命令 SQLite_释放, 整数型, "winsqlite3.dll", "sqlite3_finalize"
+    .参数 语句, 整数型
+
+.DLL命令 SQLite_列整数, 长整数型, "winsqlite3.dll", "sqlite3_column_int64"
+    .参数 语句, 整数型
+    .参数 序号, 整数型
+
+.DLL命令 SQLite_列文本, 整数型, "winsqlite3.dll", "sqlite3_column_text"
+    .参数 语句, 整数型
+    .参数 序号, 整数型
+
+.DLL命令 SQLite_最后标识, 长整数型, "winsqlite3.dll", "sqlite3_last_insert_rowid"
+    .参数 连接, 整数型
+
+.DLL命令 SQLite_影响行数, 整数型, "winsqlite3.dll", "sqlite3_changes"
+    .参数 连接, 整数型
+
+.DLL命令 SQLite_错误消息, 整数型, "winsqlite3.dll", "sqlite3_errmsg"
+    .参数 连接, 整数型
+

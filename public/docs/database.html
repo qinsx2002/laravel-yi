@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="description" content="笔记数据保存在 SQLite 文件中。访问通过 Windows 自带的 `winsqlite3.dll` 完成，所有来自请求的值都使用绑定参数。">
+  <title>数据库 · Laravel 易</title>
+  <link rel="stylesheet" href="assets/documentation.css">
+  <script src="assets/search-index.js" defer></script>
+  <script src="assets/documentation.js" defer></script>
+</head>
+<body class="documentation-body">
+  <a class="documentation-skip" href="#documentation-content">跳到正文</a>
+  <header class="documentation-header">
+    <a class="documentation-brand" href="index.html" aria-label="Laravel 易文档首页">Laravel <span>易</span></a>
+    <span class="documentation-header-rule"></span>
+    <span class="documentation-header-label">文档</span>
+    <span class="documentation-version">0.1</span>
+    <button class="documentation-search-trigger" type="button" data-open-search>搜索文档 <kbd>Ctrl K</kbd></button>
+    <a class="documentation-source" href="https://github.com/laravel/rust-framework/tree/0.x/docs" target="_blank" rel="noreferrer">上游参考 ↗</a>
+    <button class="documentation-theme" type="button" data-toggle-theme aria-label="切换颜色主题">◐</button>
+    <button class="documentation-menu" type="button" data-toggle-navigation aria-label="打开章节导航" aria-expanded="false">目录</button>
+  </header>
+  <div class="documentation-shell">
+    <aside class="documentation-sidebar" id="documentation-navigation" aria-label="文档章节"><section class="documentation-sidebar-group"><h2>开始使用</h2><a href="installation.html">安装</a><a href="structure.html">目录结构</a><a href="configuration.html">配置</a></section><section class="documentation-sidebar-group"><h2>架构概念</h2><a href="lifecycle.html">请求生命周期</a><a href="controllers.html">控制器与服务</a><a href="middleware.html">中间件</a></section><section class="documentation-sidebar-group"><h2>基础功能</h2><a href="routing.html">路由</a><a href="requests.html">请求</a><a href="responses.html">响应</a><a href="validation.html">验证</a><a href="console.html">命令行</a></section><section class="documentation-sidebar-group"><h2>数据库</h2><a href="database.html" aria-current="page">数据库</a><a href="migrations.html">迁移</a></section><section class="documentation-sidebar-group"><h2>测试与发布</h2><a href="testing.html">测试</a><a href="experiments.html">数据与性能实验</a><a href="deployment.html">运行与发布</a></section><section class="documentation-sidebar-group"><h2>项目说明</h2><a href="scope.html">实现范围与上游依据</a><a href="licensing.html">许可与贡献</a></section></aside>
+    <main class="documentation-main" id="documentation-content">
+      <div class="documentation-breadcrumb">文档 <span>/</span> 数据库</div>
+      <article class="documentation-article"><h1 id="数据库"><a href="#数据库">数据库</a></h1>
+<p>笔记数据保存在 SQLite 文件中。访问通过 Windows 自带的 <code>winsqlite3.dll</code> 完成，所有来自请求的值都使用绑定参数。</p>
+<h2 id="数据库连接"><a href="#数据库连接">数据库连接</a></h2>
+<p>默认位置为 <code>storage/notes.sqlite</code>。自定义路径通过<a href="configuration.html">配置</a>传入。每次仓储操作打开连接，完成后释放语句并关闭连接，不维护全局可变连接。</p>
+<h2 id="参数化查询"><a href="#参数化查询">参数化查询</a></h2>
+<p>以 ID 查询时使用固定 SQL：</p>
+<div class="documentation-codeblock"><span class="documentation-code-language">sql</span><button class="documentation-copy" type="button" aria-label="复制代码">复制</button><pre><code>SELECT id, title FROM notes WHERE id = ?
+</code></pre></div><p>标题插入同样使用占位符：</p>
+<div class="documentation-codeblock"><span class="documentation-code-language">sql</span><button class="documentation-copy" type="button" aria-label="复制代码">复制</button><pre><code>INSERT INTO notes (title) VALUES (?)
+</code></pre></div><p>仓储调用 <code>sqlite3_bind_text</code> 绑定 UTF-8 值，不把输入拼进 SQL。引号或 <code>DROP TABLE</code> 字符串作为普通标题保存。</p>
+<h2 id="查询结果"><a href="#查询结果">查询结果</a></h2>
+<p>仓储结果包含 <code>数据</code>、<code>行数</code>、<code>影响行数</code>、<code>新标识</code> 和 <code>错误</code>。Service 根据行数或影响行数区分“记录不存在”和“SQL 失败”。</p>
+<p>列表按 ID 升序返回全部记录，本版不分页。笔记表的 ID 为 SQLite 自增整数，标题为非空 TEXT。</p>
+<h2 id="utf-8"><a href="#utf-8">UTF-8</a></h2>
+<p>标题通过原始 UTF-8 字节绑定和读取。命令行数据库路径从系统代码页转换为 UTF-8，与正文处理分开，避免正文经 GBK 转换损失 emoji。</p>
+<h2 id="错误处理"><a href="#错误处理">错误处理</a></h2>
+<p>未迁移时访问笔记接口会返回 <code>no such table</code>；不可写或不存在的父目录会导致打开失败。错误写入标准错误并返回 500，没有自动换库、重连或吞错路径。</p>
+<h2 id="当前实现范围"><a href="#当前实现范围">当前实现范围</a></h2>
+<p>仓储只处理笔记两列，没有 ORM、Query Builder、关联、模型事件、事务辅助 API、连接池、MySQL 或 PostgreSQL 驱动。它不声称兼容 Eloquent。</p>
+</article>
+      <nav class="documentation-pagination" aria-label="相邻章节"><a class="" href="console.html"><span>上一章</span>命令行</a><a class="documentation-pagination-next" href="migrations.html"><span>下一章</span>迁移</a></nav>
+      <footer class="documentation-footer">Laravel 易 · 原生易语言实现 · 独立项目，参考 Laravel 官方文档组织</footer>
+    </main>
+    <aside class="documentation-toc" aria-label="本页内容"><div>本页内容</div><a class="documentation-toc-h2" href="#数据库连接">数据库连接</a><a class="documentation-toc-h2" href="#参数化查询">参数化查询</a><a class="documentation-toc-h2" href="#查询结果">查询结果</a><a class="documentation-toc-h2" href="#utf-8">UTF-8</a><a class="documentation-toc-h2" href="#错误处理">错误处理</a><a class="documentation-toc-h2" href="#当前实现范围">当前实现范围</a></aside>
+  </div>
+  <dialog class="documentation-search-dialog" aria-label="搜索文档">
+    <form method="dialog" class="documentation-search-head"><label for="documentation-query">搜索文档</label><button aria-label="关闭搜索">Esc</button></form>
+    <input id="documentation-query" type="search" placeholder="输入路由、数据库或命令名称" autocomplete="off">
+    <ul class="documentation-search-results" aria-live="polite"></ul>
+  </dialog>
+</body>
+</html>

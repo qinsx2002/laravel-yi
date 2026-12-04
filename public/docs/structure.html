@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="description" content="项目把网络协议、应用业务与开发工具放在不同目录。增加业务接口时，主要修改 `src/routes` 和 `src/app`；改 HTTP 行为时才进入 `src/framework`。">
+  <title>目录结构 · Laravel 易</title>
+  <link rel="stylesheet" href="assets/documentation.css">
+  <script src="assets/search-index.js" defer></script>
+  <script src="assets/documentation.js" defer></script>
+</head>
+<body class="documentation-body">
+  <a class="documentation-skip" href="#documentation-content">跳到正文</a>
+  <header class="documentation-header">
+    <a class="documentation-brand" href="index.html" aria-label="Laravel 易文档首页">Laravel <span>易</span></a>
+    <span class="documentation-header-rule"></span>
+    <span class="documentation-header-label">文档</span>
+    <span class="documentation-version">0.1</span>
+    <button class="documentation-search-trigger" type="button" data-open-search>搜索文档 <kbd>Ctrl K</kbd></button>
+    <a class="documentation-source" href="https://github.com/laravel/rust-framework/tree/0.x/docs" target="_blank" rel="noreferrer">上游参考 ↗</a>
+    <button class="documentation-theme" type="button" data-toggle-theme aria-label="切换颜色主题">◐</button>
+    <button class="documentation-menu" type="button" data-toggle-navigation aria-label="打开章节导航" aria-expanded="false">目录</button>
+  </header>
+  <div class="documentation-shell">
+    <aside class="documentation-sidebar" id="documentation-navigation" aria-label="文档章节"><section class="documentation-sidebar-group"><h2>开始使用</h2><a href="installation.html">安装</a><a href="structure.html" aria-current="page">目录结构</a><a href="configuration.html">配置</a></section><section class="documentation-sidebar-group"><h2>架构概念</h2><a href="lifecycle.html">请求生命周期</a><a href="controllers.html">控制器与服务</a><a href="middleware.html">中间件</a></section><section class="documentation-sidebar-group"><h2>基础功能</h2><a href="routing.html">路由</a><a href="requests.html">请求</a><a href="responses.html">响应</a><a href="validation.html">验证</a><a href="console.html">命令行</a></section><section class="documentation-sidebar-group"><h2>数据库</h2><a href="database.html">数据库</a><a href="migrations.html">迁移</a></section><section class="documentation-sidebar-group"><h2>测试与发布</h2><a href="testing.html">测试</a><a href="experiments.html">数据与性能实验</a><a href="deployment.html">运行与发布</a></section><section class="documentation-sidebar-group"><h2>项目说明</h2><a href="scope.html">实现范围与上游依据</a><a href="licensing.html">许可与贡献</a></section></aside>
+    <main class="documentation-main" id="documentation-content">
+      <div class="documentation-breadcrumb">文档 <span>/</span> 开始使用</div>
+      <article class="documentation-article"><h1 id="目录结构"><a href="#目录结构">目录结构</a></h1>
+<p>项目把网络协议、应用业务与开发工具放在不同目录。增加业务接口时，主要修改 <code>src/routes</code> 和 <code>src/app</code>；改 HTTP 行为时才进入 <code>src/framework</code>。</p>
+<h2 id="根目录"><a href="#根目录">根目录</a></h2>
+<div class="documentation-table-wrap"><table>
+<thead>
+<tr>
+<th>路径</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>laravel-yi.eproject</code></td>
+<td>项目类型、版本、系统核心支持库和源码目录</td>
+</tr>
+<tr>
+<td><code>laravel-yi.eproject.order</code></td>
+<td>TextECode 还原顺序，确保启动程序集在前</td>
+</tr>
+<tr>
+<td><code>artisan.ps1</code></td>
+<td>保持项目工作目录的命令包装入口</td>
+</tr>
+<tr>
+<td><code>src/</code></td>
+<td>原生易语言源码</td>
+</tr>
+<tr>
+<td><code>database/migrations/</code></td>
+<td>建表 SQL</td>
+</tr>
+<tr>
+<td><code>storage/</code></td>
+<td>默认 SQLite 数据文件</td>
+</tr>
+<tr>
+<td><code>tests/</code></td>
+<td>面向真实 exe 的 HTTP、数据库断言、持久化和性能测试</td>
+</tr>
+<tr>
+<td><code>tools/</code></td>
+<td>构建、语法、原生依赖和文档工具</td>
+</tr>
+<tr>
+<td><code>docs/manual/</code></td>
+<td>本手册的 Markdown 正文和导航</td>
+</tr>
+<tr>
+<td><code>public/docs/</code></td>
+<td>可离线阅读的生成文档站</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="程序入口"><a href="#程序入口">程序入口</a></h2>
+<p><code>src/00_console/入口.ecode</code> 包含 <code>_启动子程序</code>。它读取命令、创建路由器，然后执行 <code>serve</code>、<code>migrate</code> 或其他命令。</p>
+<p><code>src/bootstrap/应用.ecode</code> 组装请求处理链。每个请求从这里完成路由匹配、处理器分派与全局响应处理。</p>
+<h2 id="应用目录"><a href="#应用目录">应用目录</a></h2>
+<div class="documentation-table-wrap"><table>
+<thead>
+<tr>
+<th>路径</th>
+<th>职责</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>src/routes/</code></td>
+<td>路径、方法、参数规则和处理器名称</td>
+</tr>
+<tr>
+<td><code>src/app/Http/Controllers/</code></td>
+<td>读取并验证输入，调用业务服务</td>
+</tr>
+<tr>
+<td><code>src/app/Http/Requests/</code></td>
+<td>笔记请求的验证错误格式</td>
+</tr>
+<tr>
+<td><code>src/app/Http/Middleware/</code></td>
+<td>全局与指定路由的前后处理</td>
+</tr>
+<tr>
+<td><code>src/app/Services/</code></td>
+<td>笔记用例与业务结果</td>
+</tr>
+<tr>
+<td><code>src/app/Repositories/</code></td>
+<td>SQLite 连接、绑定参数和结果读取</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="框架目录"><a href="#框架目录">框架目录</a></h2>
+<p><code>src/framework</code> 包含请求、响应、路由器、URL/UTF-8/JSON 文本工具，以及 Windows DLL 声明。原生系统调用集中在 <code>系统API.ecode</code> 和 <code>SQLiteAPI.ecode</code>，便于核对参数类型及位数。</p>
+<h2 id="生成文件"><a href="#生成文件">生成文件</a></h2>
+<p><code>build/</code> 保存原生工程和 exe，并被 Git 忽略。SQLite 数据文件也被忽略。验收报告、日志与截图放在项目外的验收目录；<code>public/docs</code> 是文档站交付内容，可由 Markdown 重新生成。</p>
+</article>
+      <nav class="documentation-pagination" aria-label="相邻章节"><a class="" href="installation.html"><span>上一章</span>安装</a><a class="documentation-pagination-next" href="configuration.html"><span>下一章</span>配置</a></nav>
+      <footer class="documentation-footer">Laravel 易 · 原生易语言实现 · 独立项目，参考 Laravel 官方文档组织</footer>
+    </main>
+    <aside class="documentation-toc" aria-label="本页内容"><div>本页内容</div><a class="documentation-toc-h2" href="#根目录">根目录</a><a class="documentation-toc-h2" href="#程序入口">程序入口</a><a class="documentation-toc-h2" href="#应用目录">应用目录</a><a class="documentation-toc-h2" href="#框架目录">框架目录</a><a class="documentation-toc-h2" href="#生成文件">生成文件</a></aside>
+  </div>
+  <dialog class="documentation-search-dialog" aria-label="搜索文档">
+    <form method="dialog" class="documentation-search-head"><label for="documentation-query">搜索文档</label><button aria-label="关闭搜索">Esc</button></form>
+    <input id="documentation-query" type="search" placeholder="输入路由、数据库或命令名称" autocomplete="off">
+    <ul class="documentation-search-results" aria-live="polite"></ul>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "Name": "Laravel 易",
+  "Version": "0.1.0",
+  "ProjectType": "WindowsConsole",
+  "Language": "GBK",
+  "SourceSet": "src",
+  "OutFile": "build/laravel-yi.exe",
+  "Description": "用原生易语言实现的 Laravel 风格 HTTP 与 SQLite 最小框架",
+  "Dependencies": [
+    {
+      "Kind": "ELib",
+      "Name": "系统核心支持库",
+      "FileName": "krnln.fne",
+      "Guid": "d09f2340818511d396f6aaf844c7e325",
+      "Version": "5.7"
+    }
+  ]
+}

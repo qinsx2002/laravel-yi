@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="description" content="在访问数据库之前验证请求，可以让调用者分清输入错误与服务器错误。本版提供笔记标题的必填检查及 Laravel 风格的 422 JSON 格式。">
+  <title>验证 · Laravel 易</title>
+  <link rel="stylesheet" href="assets/documentation.css">
+  <script src="assets/search-index.js" defer></script>
+  <script src="assets/documentation.js" defer></script>
+</head>
+<body class="documentation-body">
+  <a class="documentation-skip" href="#documentation-content">跳到正文</a>
+  <header class="documentation-header">
+    <a class="documentation-brand" href="index.html" aria-label="Laravel 易文档首页">Laravel <span>易</span></a>
+    <span class="documentation-header-rule"></span>
+    <span class="documentation-header-label">文档</span>
+    <span class="documentation-version">0.1</span>
+    <button class="documentation-search-trigger" type="button" data-open-search>搜索文档 <kbd>Ctrl K</kbd></button>
+    <a class="documentation-source" href="https://github.com/laravel/rust-framework/tree/0.x/docs" target="_blank" rel="noreferrer">上游参考 ↗</a>
+    <button class="documentation-theme" type="button" data-toggle-theme aria-label="切换颜色主题">◐</button>
+    <button class="documentation-menu" type="button" data-toggle-navigation aria-label="打开章节导航" aria-expanded="false">目录</button>
+  </header>
+  <div class="documentation-shell">
+    <aside class="documentation-sidebar" id="documentation-navigation" aria-label="文档章节"><section class="documentation-sidebar-group"><h2>开始使用</h2><a href="installation.html">安装</a><a href="structure.html">目录结构</a><a href="configuration.html">配置</a></section><section class="documentation-sidebar-group"><h2>架构概念</h2><a href="lifecycle.html">请求生命周期</a><a href="controllers.html">控制器与服务</a><a href="middleware.html">中间件</a></section><section class="documentation-sidebar-group"><h2>基础功能</h2><a href="routing.html">路由</a><a href="requests.html">请求</a><a href="responses.html">响应</a><a href="validation.html" aria-current="page">验证</a><a href="console.html">命令行</a></section><section class="documentation-sidebar-group"><h2>数据库</h2><a href="database.html">数据库</a><a href="migrations.html">迁移</a></section><section class="documentation-sidebar-group"><h2>测试与发布</h2><a href="testing.html">测试</a><a href="experiments.html">数据与性能实验</a><a href="deployment.html">运行与发布</a></section><section class="documentation-sidebar-group"><h2>项目说明</h2><a href="scope.html">实现范围与上游依据</a><a href="licensing.html">许可与贡献</a></section></aside>
+    <main class="documentation-main" id="documentation-content">
+      <div class="documentation-breadcrumb">文档 <span>/</span> 基础功能</div>
+      <article class="documentation-article"><h1 id="验证"><a href="#验证">验证</a></h1>
+<p>在访问数据库之前验证请求，可以让调用者分清输入错误与服务器错误。本版提供笔记标题的必填检查及 Laravel 风格的 422 JSON 格式。</p>
+<h2 id="标题必填"><a href="#标题必填">标题必填</a></h2>
+<div class="documentation-codeblock"><span class="documentation-code-language">text</span><button class="documentation-copy" type="button" aria-label="复制代码">复制</button><pre><code>标题 = 请求_输入 (请求, &quot;title&quot;)
+.如果真 (标题.存在 == 假 或 删首尾空 (标题.值) == &quot;&quot;)
+    返回 (验证_标题必填错误 ())
+.如果真结束
+</code></pre></div><p>检查时去掉两端空白，保存时保留原始标题。没有设置标题业务长度配额。</p>
+<h2 id="验证错误"><a href="#验证错误">验证错误</a></h2>
+<div class="documentation-codeblock"><span class="documentation-code-language">json</span><button class="documentation-copy" type="button" aria-label="复制代码">复制</button><pre><code>{
+  &quot;message&quot;: &quot;The title field is required.&quot;,
+  &quot;errors&quot;: {&quot;title&quot;: [&quot;The title field is required.&quot;]}
+}
+</code></pre></div><p>HTTP 状态为 422。前端可以使用 <code>errors.title</code> 展示字段错误。</p>
+<h2 id="协议错误与验证错误"><a href="#协议错误与验证错误">协议错误与验证错误</a></h2>
+<div class="documentation-table-wrap"><table>
+<thead>
+<tr>
+<th>输入情况</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>非法百分号编码、无效 UTF-8</td>
+<td>400</td>
+</tr>
+<tr>
+<td>不支持的请求体媒体类型</td>
+<td>415</td>
+</tr>
+<tr>
+<td>标题缺失或空白</td>
+<td>422</td>
+</tr>
+<tr>
+<td>数据库失败</td>
+<td>500</td>
+</tr>
+</tbody>
+</table></div>
+<p>这些错误不会合并为“创建失败”的模糊成功响应。控制器应先处理 <code>文本结果.错误</code>，再检查业务字段。</p>
+<h2 id="扩展规则"><a href="#扩展规则">扩展规则</a></h2>
+<p>新增字段验证放入当前资源的请求或控制器层，继续返回明确字段名和错误数组。当前没有通用规则解析器、自动类型转换或 FormRequest 继承机制，不应直接复制 PHP Laravel 规则字符串并假设生效。</p>
+</article>
+      <nav class="documentation-pagination" aria-label="相邻章节"><a class="" href="responses.html"><span>上一章</span>响应</a><a class="documentation-pagination-next" href="console.html"><span>下一章</span>命令行</a></nav>
+      <footer class="documentation-footer">Laravel 易 · 原生易语言实现 · 独立项目，参考 Laravel 官方文档组织</footer>
+    </main>
+    <aside class="documentation-toc" aria-label="本页内容"><div>本页内容</div><a class="documentation-toc-h2" href="#标题必填">标题必填</a><a class="documentation-toc-h2" href="#验证错误">验证错误</a><a class="documentation-toc-h2" href="#协议错误与验证错误">协议错误与验证错误</a><a class="documentation-toc-h2" href="#扩展规则">扩展规则</a></aside>
+  </div>
+  <dialog class="documentation-search-dialog" aria-label="搜索文档">
+    <form method="dialog" class="documentation-search-head"><label for="documentation-query">搜索文档</label><button aria-label="关闭搜索">Esc</button></form>
+    <input id="documentation-query" type="search" placeholder="输入路由、数据库或命令名称" autocomplete="off">
+    <ul class="documentation-search-results" aria-live="polite"></ul>
+  </dialog>
+</body>
+</html>

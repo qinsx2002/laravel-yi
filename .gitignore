@@ -1,0 +1,12 @@
+/build/
+/storage/*.sqlite*
+/storage/*.db*
+/__pycache__/
+*.pyc
+/.venv/
+/benchmark-results/
+/artifacts/
+/coverage/
+/dist/
+*.log
+

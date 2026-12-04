@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="description" content="每次请求都依次经过网络接收、协议解析、路由匹配、控制器和响应发送。了解这条链路，可以把错误定位到正确层次。">
+  <title>请求生命周期 · Laravel 易</title>
+  <link rel="stylesheet" href="assets/documentation.css">
+  <script src="assets/search-index.js" defer></script>
+  <script src="assets/documentation.js" defer></script>
+</head>
+<body class="documentation-body">
+  <a class="documentation-skip" href="#documentation-content">跳到正文</a>
+  <header class="documentation-header">
+    <a class="documentation-brand" href="index.html" aria-label="Laravel 易文档首页">Laravel <span>易</span></a>
+    <span class="documentation-header-rule"></span>
+    <span class="documentation-header-label">文档</span>
+    <span class="documentation-version">0.1</span>
+    <button class="documentation-search-trigger" type="button" data-open-search>搜索文档 <kbd>Ctrl K</kbd></button>
+    <a class="documentation-source" href="https://github.com/laravel/rust-framework/tree/0.x/docs" target="_blank" rel="noreferrer">上游参考 ↗</a>
+    <button class="documentation-theme" type="button" data-toggle-theme aria-label="切换颜色主题">◐</button>
+    <button class="documentation-menu" type="button" data-toggle-navigation aria-label="打开章节导航" aria-expanded="false">目录</button>
+  </header>
+  <div class="documentation-shell">
+    <aside class="documentation-sidebar" id="documentation-navigation" aria-label="文档章节"><section class="documentation-sidebar-group"><h2>开始使用</h2><a href="installation.html">安装</a><a href="structure.html">目录结构</a><a href="configuration.html">配置</a></section><section class="documentation-sidebar-group"><h2>架构概念</h2><a href="lifecycle.html" aria-current="page">请求生命周期</a><a href="controllers.html">控制器与服务</a><a href="middleware.html">中间件</a></section><section class="documentation-sidebar-group"><h2>基础功能</h2><a href="routing.html">路由</a><a href="requests.html">请求</a><a href="responses.html">响应</a><a href="validation.html">验证</a><a href="console.html">命令行</a></section><section class="documentation-sidebar-group"><h2>数据库</h2><a href="database.html">数据库</a><a href="migrations.html">迁移</a></section><section class="documentation-sidebar-group"><h2>测试与发布</h2><a href="testing.html">测试</a><a href="experiments.html">数据与性能实验</a><a href="deployment.html">运行与发布</a></section><section class="documentation-sidebar-group"><h2>项目说明</h2><a href="scope.html">实现范围与上游依据</a><a href="licensing.html">许可与贡献</a></section></aside>
+    <main class="documentation-main" id="documentation-content">
+      <div class="documentation-breadcrumb">文档 <span>/</span> 架构概念</div>
+      <article class="documentation-article"><h1 id="请求生命周期"><a href="#请求生命周期">请求生命周期</a></h1>
+<p>每次请求都依次经过网络接收、协议解析、路由匹配、控制器和响应发送。了解这条链路，可以把错误定位到正确层次。</p>
+<h2 id="启动应用"><a href="#启动应用">启动应用</a></h2>
+<p><code>_启动子程序</code> 读取配置，通过 <code>路由_创建</code> 返回已注册的路由器。<code>serve</code> 创建监听套接字，<code>migrate</code> 则直接执行数据库迁移，二者共用配置结构。</p>
+<h2 id="接收请求"><a href="#接收请求">接收请求</a></h2>
+<p><code>网络_读取请求</code> 可以跨多个 TCP 数据块读取请求头，找到 CRLF 空行边界后解析 Content-Length，再收取指定长度的正文。缓冲区大小是每次 IO 的块大小，不是业务正文配额。</p>
+<p>请求行、Host 和长度头不合法时返回明确错误。尚未实现的 Transfer-Encoding 返回 501，不会把 chunked 编码当作普通表单处理。</p>
+<h2 id="路由匹配"><a href="#路由匹配">路由匹配</a></h2>
+<p>应用先检查查询串编码，再交给 <code>易路由器.匹配</code>。静态路径先匹配，参数路由再匹配。不存在的路径返回 404；已知路径上的错误方法返回 405 和 Allow。</p>
+<p>路由参数与数据库路径组成当前请求，随后进入指定中间件和处理器。</p>
+<h2 id="控制器与业务"><a href="#控制器与业务">控制器与业务</a></h2>
+<p>Controller 读取输入并验证；Service 完成笔记用例；Repository 执行参数化 SQL。任何数据库失败都作为错误返回，不换库、不跳过执行，也不返回虚假成功。</p>
+<h2 id="返回响应"><a href="#返回响应">返回响应</a></h2>
+<p>处理器返回 <code>HTTP响应</code>。路由中间件可以在处理前后执行逻辑，全局处理最后添加版本头。网络层计算字节长度、发送完整响应并关闭连接。</p>
+<p>HEAD 通过对应 GET 路径生成状态和响应头，但不发送正文。每个连接仅处理一个请求，服务再回到接受下一个连接的循环。</p>
+</article>
+      <nav class="documentation-pagination" aria-label="相邻章节"><a class="" href="configuration.html"><span>上一章</span>配置</a><a class="documentation-pagination-next" href="controllers.html"><span>下一章</span>控制器与服务</a></nav>
+      <footer class="documentation-footer">Laravel 易 · 原生易语言实现 · 独立项目，参考 Laravel 官方文档组织</footer>
+    </main>
+    <aside class="documentation-toc" aria-label="本页内容"><div>本页内容</div><a class="documentation-toc-h2" href="#启动应用">启动应用</a><a class="documentation-toc-h2" href="#接收请求">接收请求</a><a class="documentation-toc-h2" href="#路由匹配">路由匹配</a><a class="documentation-toc-h2" href="#控制器与业务">控制器与业务</a><a class="documentation-toc-h2" href="#返回响应">返回响应</a></aside>
+  </div>
+  <dialog class="documentation-search-dialog" aria-label="搜索文档">
+    <form method="dialog" class="documentation-search-head"><label for="documentation-query">搜索文档</label><button aria-label="关闭搜索">Esc</button></form>
+    <input id="documentation-query" type="search" placeholder="输入路由、数据库或命令名称" autocomplete="off">
+    <ul class="documentation-search-results" aria-live="polite"></ul>
+  </dialog>
+</body>
+</html>

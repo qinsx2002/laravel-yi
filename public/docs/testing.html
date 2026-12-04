@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="description" content="测试应区分源码检查、支持库语义还原、原生执行与真实 HTTP 回归。某一层通过不能代替后续层已经运行。">
+  <title>测试 · Laravel 易</title>
+  <link rel="stylesheet" href="assets/documentation.css">
+  <script src="assets/search-index.js" defer></script>
+  <script src="assets/documentation.js" defer></script>
+</head>
+<body class="documentation-body">
+  <a class="documentation-skip" href="#documentation-content">跳到正文</a>
+  <header class="documentation-header">
+    <a class="documentation-brand" href="index.html" aria-label="Laravel 易文档首页">Laravel <span>易</span></a>
+    <span class="documentation-header-rule"></span>
+    <span class="documentation-header-label">文档</span>
+    <span class="documentation-version">0.1</span>
+    <button class="documentation-search-trigger" type="button" data-open-search>搜索文档 <kbd>Ctrl K</kbd></button>
+    <a class="documentation-source" href="https://github.com/laravel/rust-framework/tree/0.x/docs" target="_blank" rel="noreferrer">上游参考 ↗</a>
+    <button class="documentation-theme" type="button" data-toggle-theme aria-label="切换颜色主题">◐</button>
+    <button class="documentation-menu" type="button" data-toggle-navigation aria-label="打开章节导航" aria-expanded="false">目录</button>
+  </header>
+  <div class="documentation-shell">
+    <aside class="documentation-sidebar" id="documentation-navigation" aria-label="文档章节"><section class="documentation-sidebar-group"><h2>开始使用</h2><a href="installation.html">安装</a><a href="structure.html">目录结构</a><a href="configuration.html">配置</a></section><section class="documentation-sidebar-group"><h2>架构概念</h2><a href="lifecycle.html">请求生命周期</a><a href="controllers.html">控制器与服务</a><a href="middleware.html">中间件</a></section><section class="documentation-sidebar-group"><h2>基础功能</h2><a href="routing.html">路由</a><a href="requests.html">请求</a><a href="responses.html">响应</a><a href="validation.html">验证</a><a href="console.html">命令行</a></section><section class="documentation-sidebar-group"><h2>数据库</h2><a href="database.html">数据库</a><a href="migrations.html">迁移</a></section><section class="documentation-sidebar-group"><h2>测试与发布</h2><a href="testing.html" aria-current="page">测试</a><a href="experiments.html">数据与性能实验</a><a href="deployment.html">运行与发布</a></section><section class="documentation-sidebar-group"><h2>项目说明</h2><a href="scope.html">实现范围与上游依据</a><a href="licensing.html">许可与贡献</a></section></aside>
+    <main class="documentation-main" id="documentation-content">
+      <div class="documentation-breadcrumb">文档 <span>/</span> 测试与发布</div>
+      <article class="documentation-article"><h1 id="测试"><a href="#测试">测试</a></h1>
+<p>测试应区分源码检查、支持库语义还原、原生执行与真实 HTTP 回归。某一层通过不能代替后续层已经运行。</p>
+<h2 id="源码检查"><a href="#源码检查">源码检查</a></h2>
+<div class="documentation-codeblock"><span class="documentation-code-language">powershell</span><button class="documentation-copy" type="button" aria-label="复制代码">复制</button><pre><code>python tools/check_source.py
+</code></pre></div><p>它检查源码结构、已声明调用和工程指标，不是易语言编译器。</p>
+<p>TextECode 上游 ANTLR 语法可按 <code>tools/grammar/README.md</code> 生成解析器并运行：</p>
+<div class="documentation-codeblock"><span class="documentation-code-language">text</span><button class="documentation-copy" type="button" aria-label="复制代码">复制</button><pre><code>python tools/check_syntax.py --parser-dir C:\Temp\laravel-yi-parser
+</code></pre></div><h2 id="支持库语义还原"><a href="#支持库语义还原">支持库语义还原</a></h2>
+<div class="documentation-codeblock"><span class="documentation-code-language">powershell</span><button class="documentation-copy" type="button" aria-label="复制代码">复制</button><pre><code>TextECode restore laravel-yi.eproject build/laravel-yi.e
+</code></pre></div><p>这一步读取真实 <code>krnln.fne</code> 并解析支持库命令，能暴露单纯语法解析发现不了的符号和还原问题。必须检查日志，不能只看 <code>.e</code> 文件存在。</p>
+<h2 id="原生依赖"><a href="#原生依赖">原生依赖</a></h2>
+<div class="documentation-codeblock"><span class="documentation-code-language">powershell</span><button class="documentation-copy" type="button" aria-label="复制代码">复制</button><pre><code>&amp; &quot;$env:WINDIR\SysWOW64\WindowsPowerShell\v1.0\powershell.exe&quot; -NoProfile -File tools/check_windows.ps1
+</code></pre></div><p>探针检查 32 位 DLL 导出和 SQLite UTF-8 参数绑定。它直接使用 DLL，不替代易语言调用 ABI 的测试。</p>
+<h2 id="真实-http-回归"><a href="#真实-http-回归">真实 HTTP 回归</a></h2>
+<p>原生 exe 构建后：</p>
+<div class="documentation-codeblock"><span class="documentation-code-language">powershell</span><button class="documentation-copy" type="button" aria-label="复制代码">复制</button><pre><code>.\tools\verify_native.ps1 -Python python -OutputDirectory &quot;C:\Temp\laravel-yi-acceptance&quot;
+</code></pre></div><p>入口创建独立测试库、迁移、启动真实 exe，再执行 13 项 HTTP 测试。随后执行 8 项命令行检查、SQLite 数据行/数量断言及独立进程重启持久化检查。测试覆盖状态码、UTF-8、路由、中间件、笔记数据操作、长度头、Host 与 100 Continue。</p>
+<p>整个测试子进程强制 60 秒硬超时。失败返回非零状态，入口最后停止本次创建的服务。</p>
+<h2 id="回归结果"><a href="#回归结果">回归结果</a></h2>
+<p>2026-12-04 实际结果：IDE 原生调试的 13 项 HTTP 回归通过；修复项目目录定位后，独立 exe 的 13 项 HTTP 回归、8 项命令行检查和跨进程重启持久化通过。随后新增 100 行预置数据对照、4 行写入逐行核对、数量变化和删除缺失检查。<code>tools/verify_native.ps1</code> 一次执行全部检查；没有使用替代服务。数据与性能方法见<a href="experiments.html">数据与性能实验</a>。</p>
+<p>回归暴露并修复了核心支持库文件名、分派默认分支、编译器死循环诊断，以及原生运行目录导致迁移文件找不到的问题。详细日志与 JSON 位于项目外 HTML 验收目录。</p>
+<p>本轮使用 GitHub 镜像中的易语言 5.93 工具环境；其编译日志含非官方标识，结果用于本机功能验证。尚未验证官方发行编译器、静态编译、<code>eplc</code> 命令行构建、签名与其他 Windows 版本。编译器未随项目分发，本机 <code>build/</code> 产物不作为正式发行包。</p>
+<h2 id="文档回归"><a href="#文档回归">文档回归</a></h2>
+<div class="documentation-codeblock"><span class="documentation-code-language">powershell</span><button class="documentation-copy" type="button" aria-label="复制代码">复制</button><pre><code>python tests/check_docs.py --output C:\Temp\docs-links.json
+$env:CHROME_PATH = &quot;C:\Program Files\Google\Chrome\Application\chrome.exe&quot;
+node tests/check_docs_browser.mjs C:\Temp\docs-browser.json
+</code></pre></div><p>链接检查覆盖全部 18 章、页内锚点、本地资源和搜索索引。浏览器检查实际搜索、复制与剪贴板内容、深浅主题、手机目录，以及 1440/1024/820/768/390 五种宽度的横向溢出；Node.js 需要 22+。它只关闭自己启动的 Chrome。</p>
+</article>
+      <nav class="documentation-pagination" aria-label="相邻章节"><a class="" href="migrations.html"><span>上一章</span>迁移</a><a class="documentation-pagination-next" href="experiments.html"><span>下一章</span>数据与性能实验</a></nav>
+      <footer class="documentation-footer">Laravel 易 · 原生易语言实现 · 独立项目，参考 Laravel 官方文档组织</footer>
+    </main>
+    <aside class="documentation-toc" aria-label="本页内容"><div>本页内容</div><a class="documentation-toc-h2" href="#源码检查">源码检查</a><a class="documentation-toc-h2" href="#支持库语义还原">支持库语义还原</a><a class="documentation-toc-h2" href="#原生依赖">原生依赖</a><a class="documentation-toc-h2" href="#真实-http-回归">真实 HTTP 回归</a><a class="documentation-toc-h2" href="#回归结果">回归结果</a><a class="documentation-toc-h2" href="#文档回归">文档回归</a></aside>
+  </div>
+  <dialog class="documentation-search-dialog" aria-label="搜索文档">
+    <form method="dialog" class="documentation-search-head"><label for="documentation-query">搜索文档</label><button aria-label="关闭搜索">Esc</button></form>
+    <input id="documentation-query" type="search" placeholder="输入路由、数据库或命令名称" autocomplete="off">
+    <ul class="documentation-search-results" aria-live="polite"></ul>
+  </dialog>
+</body>
+</html>

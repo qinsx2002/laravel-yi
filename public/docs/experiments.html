@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="zh-CN" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="description" content="性能数据要能让另一台机器按相同命令重做。测试失败、请求错误和性能退化都是结果的一部分。本章把本机易语言实测与公开的 Laravel Rust 基准分开记录。它们的机器、操作系统、应用、数据库和请求模型不同，因此不据此推算两者的速度差距。">
+  <title>数据与性能实验 · Laravel 易</title>
+  <link rel="stylesheet" href="assets/documentation.css">
+  <script src="assets/search-index.js" defer></script>
+  <script src="assets/documentation.js" defer></script>
+</head>
+<body class="documentation-body">
+  <a class="documentation-skip" href="#documentation-content">跳到正文</a>
+  <header class="documentation-header">
+    <a class="documentation-brand" href="index.html" aria-label="Laravel 易文档首页">Laravel <span>易</span></a>
+    <span class="documentation-header-rule"></span>
+    <span class="documentation-header-label">文档</span>
+    <span class="documentation-version">0.1</span>
+    <button class="documentation-search-trigger" type="button" data-open-search>搜索文档 <kbd>Ctrl K</kbd></button>
+    <a class="documentation-source" href="https://github.com/laravel/rust-framework/tree/0.x/docs" target="_blank" rel="noreferrer">上游参考 ↗</a>
+    <button class="documentation-theme" type="button" data-toggle-theme aria-label="切换颜色主题">◐</button>
+    <button class="documentation-menu" type="button" data-toggle-navigation aria-label="打开章节导航" aria-expanded="false">目录</button>
+  </header>
+  <div class="documentation-shell">
+    <aside class="documentation-sidebar" id="documentation-navigation" aria-label="文档章节"><section class="documentation-sidebar-group"><h2>开始使用</h2><a href="installation.html">安装</a><a href="structure.html">目录结构</a><a href="configuration.html">配置</a></section><section class="documentation-sidebar-group"><h2>架构概念</h2><a href="lifecycle.html">请求生命周期</a><a href="controllers.html">控制器与服务</a><a href="middleware.html">中间件</a></section><section class="documentation-sidebar-group"><h2>基础功能</h2><a href="routing.html">路由</a><a href="requests.html">请求</a><a href="responses.html">响应</a><a href="validation.html">验证</a><a href="console.html">命令行</a></section><section class="documentation-sidebar-group"><h2>数据库</h2><a href="database.html">数据库</a><a href="migrations.html">迁移</a></section><section class="documentation-sidebar-group"><h2>测试与发布</h2><a href="testing.html">测试</a><a href="experiments.html" aria-current="page">数据与性能实验</a><a href="deployment.html">运行与发布</a></section><section class="documentation-sidebar-group"><h2>项目说明</h2><a href="scope.html">实现范围与上游依据</a><a href="licensing.html">许可与贡献</a></section></aside>
+    <main class="documentation-main" id="documentation-content">
+      <div class="documentation-breadcrumb">文档 <span>/</span> 测试与发布</div>
+      <article class="documentation-article"><h1 id="实验结果"><a href="#实验结果">实验结果</a></h1>
+<p>性能数据要能让另一台机器按相同命令重做。测试失败、请求错误和性能退化都是结果的一部分。本章把本机易语言实测与公开的 Laravel Rust 基准分开记录。它们的机器、操作系统、应用、数据库和请求模型不同，因此不据此推算两者的速度差距。</p>
+<h2 id="laravel-官方公开基准"><a href="#laravel-官方公开基准">Laravel 官方公开基准</a></h2>
+<p>Laravel 官方博文由 Sam Rose 撰写，发表于 2026 年 12 月 1 日，并于 12 月 3 日补入 Laravel Go 的结果。官方仓库在 2026 年 12 月 4 日读取到提交 <code>820bd6cde24f4b7cd7d0956874f724309ea0cb3e</code>。同一后端以各框架的常见写法实现 JSON API，使用 MySQL；k6 从 1 RPS 在 20 分钟内逐步加到 2,000 RPS。每个框架的吞吐量取一个完整 10 秒、没有 HTTP 错误的最高成功窗口。请求中 80% 查询分页列表，20% 读取单条记录。</p>
+<p>应用实例为 Laravel Cloud Canada Central 的 1 vCPU / 4 GiB Pro；每个应用使用独立 MySQL 8.4 Pro 数据库，压测器另用 2 vCPU / 8 GiB 实例。官方结果如下，数值按博文原样记录：</p>
+<div class="documentation-table-wrap"><table>
+<thead>
+<tr>
+<th>框架</th>
+<th style="text-align:right">成功吞吐 (RPS)</th>
+<th style="text-align:right">P50 (ms)</th>
+<th style="text-align:right">P95 (ms)</th>
+<th style="text-align:right">P99 (ms)</th>
+<th style="text-align:right">内存原文</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Laravel Rust</td>
+<td style="text-align:right">1,774</td>
+<td style="text-align:right">65</td>
+<td style="text-align:right">112</td>
+<td style="text-align:right">137</td>
+<td style="text-align:right">179M</td>
+</tr>
+<tr>
+<td>Rocket</td>
+<td style="text-align:right">1,623</td>
+<td style="text-align:right">110</td>
+<td style="text-align:right">173</td>
+<td style="text-align:right">213</td>
+<td style="text-align:right">146M</td>
+</tr>
+<tr>
+<td>Beego</td>
+<td style="text-align:right">1,596</td>
+<td style="text-align:right">275</td>
+<td style="text-align:right">685</td>
+<td style="text-align:right">940</td>
+<td style="text-align:right">159M</td>
+</tr>
+<tr>
+<td>Laravel Go</td>
+<td style="text-align:right">1,294</td>
+<td style="text-align:right">120</td>
+<td style="text-align:right">220</td>
+<td style="text-align:right">299</td>
+<td style="text-align:right">380M</td>
+</tr>
+<tr>
+<td>Rails</td>
+<td style="text-align:right">253</td>
+<td style="text-align:right">121</td>
+<td style="text-align:right">264</td>
+<td style="text-align:right">283</td>
+<td style="text-align:right">252M</td>
+</tr>
+<tr>
+<td>Django</td>
+<td style="text-align:right">183</td>
+<td style="text-align:right">689</td>
+<td style="text-align:right">946</td>
+<td style="text-align:right">987</td>
+<td style="text-align:right">147M</td>
+</tr>
+<tr>
+<td>Laravel PHP</td>
+<td style="text-align:right">97</td>
+<td style="text-align:right">1,995</td>
+<td style="text-align:right">2,634</td>
+<td style="text-align:right">2,707</td>
+<td style="text-align:right">481M</td>
+</tr>
+</tbody>
+</table></div>
+<p>在这一组峰值窗口结果里，Rust 与 PHP 的成功吞吐比约为 18.3。Laravel PHP 并非以普通 PHP-FPM 运行：官方基准仓库说明它使用 Laravel 13、Eloquent、Octane 与 FrankenPHP，PHP 8.5。50 RPS 稳态测试中，官方记录如下：</p>
+<div class="documentation-table-wrap"><table>
+<thead>
+<tr>
+<th>框架</th>
+<th style="text-align:right">P50 (ms)</th>
+<th style="text-align:right">P95 (ms)</th>
+<th style="text-align:right">P99 (ms)</th>
+<th style="text-align:right">CPU 峰值</th>
+<th style="text-align:right">内存原文</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Laravel Rust</td>
+<td style="text-align:right">62</td>
+<td style="text-align:right">93</td>
+<td style="text-align:right">117</td>
+<td style="text-align:right">4.2%</td>
+<td style="text-align:right">16M</td>
+</tr>
+<tr>
+<td>Laravel PHP</td>
+<td style="text-align:right">78</td>
+<td style="text-align:right">111</td>
+<td style="text-align:right">127</td>
+<td style="text-align:right">52.4%</td>
+<td style="text-align:right">134M</td>
+</tr>
+</tbody>
+</table></div>
+<p>博文以 <code>M</code> 记内存单位，本手册不擅自换算。</p>
+<p>来源：<a href="https://laravel.com/blog/laravel-rust-benchmark">官方基准博文</a>、<a href="https://github.com/laravel/laravel-framework-benchmarking-2026">官方复现仓库</a>。逐项数据快照见<a href="assets/laravel_rust_public_benchmarks.json">公开基准数据</a>。</p>
+<h2 id="hetzner-独立复测"><a href="#hetzner-独立复测">Hetzner 独立复测</a></h2>
+<p>社区仓库使用官方应用和 k6 工作负载，在 Hetzner 另行部署；小型 VPS 场景把应用、nginx 和 MySQL 放在同一台 Linux 主机，并将资源限制为 1 vCPU / 961 MiB。数据为三轮 ramp 测试的中位数：</p>
+<div class="documentation-table-wrap"><table>
+<thead>
+<tr>
+<th>运行方式</th>
+<th style="text-align:right">吞吐 (RPS)</th>
+<th style="text-align:right">P95 (ms)</th>
+<th style="text-align:right">应用 CPU 峰值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Laravel Rust</td>
+<td style="text-align:right">562.3</td>
+<td style="text-align:right">3,140</td>
+<td style="text-align:right">60%</td>
+</tr>
+<tr>
+<td>Octane + FrankenPHP</td>
+<td style="text-align:right">44.5</td>
+<td style="text-align:right">2,328</td>
+<td style="text-align:right">92%</td>
+</tr>
+<tr>
+<td>nginx + PHP-FPM</td>
+<td style="text-align:right">31.0</td>
+<td style="text-align:right">2,604</td>
+<td style="text-align:right">90%</td>
+</tr>
+</tbody>
+</table></div>
+<p>因此 <code>562.3 / 44.5 ≈ 12.6</code> 是相对 Octane + FrankenPHP 的比值；对照 PHP-FPM 的 <code>562.3 / 31.0 ≈ 18.1</code>。同一来源在 50 RPS 稳态也记录了资源受限的 PHP 变体未能持续承载全部请求。社区数据是独立复测，不是 Laravel 官方结果。</p>
+<p>来源：<a href="https://github.com/hzeeshan/laravel-rust-bench">Hetzner 复测仓库</a>、<a href="https://github.com/hzeeshan/laravel-rust-bench/blob/main/results/RESULTS.md">原始结果表</a>。机器、路由、PHP 版本和运行方式与官方环境不同；本节只作为公开背景数据，不与 Laravel 易的本机数值合并排名。</p>
+<h2 id="参考-laravel-rust-的数据测试"><a href="#参考-laravel-rust-的数据测试">参考 Laravel Rust 的数据测试</a></h2>
+<p>锁定的 Laravel Rust framework 测试工具包含 JSON 路径与数组数量断言、独立测试数据库、清理写入及数据库存在/缺失/总数/空表断言。本项目没有 Rust 的内存内 HTTP 测试客户端和每测试事务回滚，因此改用真实易语言 exe、独立 SQLite 文件和 localhost HTTP 请求验证相同业务事实。</p>
+<div class="documentation-codeblock"><span class="documentation-code-language">powershell</span><button class="documentation-copy" type="button" aria-label="复制代码">复制</button><pre><code>.\tools\verify_native.ps1 -Python python -OutputDirectory &quot;C:\Temp\laravel-yi-data-tests&quot;
+</code></pre></div><p>数据检查会迁移一份临时数据库，预置 100 条带中文与 emoji 的记录，验证 API 全量列表与 SQLite 逐行一致；再创建含引号、换行和 SQL 形状文本的笔记，直接核对每一行及总数；删除一行后同时验证数据库记录缺失和 API 返回 404。它还会检查笔记表没有被输入文本改变。另有独立进程停止/重启持久化验证。整个过程使用绑定参数和临时目录，不会访问项目默认数据库。</p>
+<h2 id="原生-http-性能测量"><a href="#原生-http-性能测量">原生 HTTP 性能测量</a></h2>
+<p>性能工具运行 Windows 32 位独立易语言 exe，不拿模拟服务器或控制器直接调用替代。每个工作负载先运行本机 migrate 命令，再由标准库 SQLite 创建 0、100 和 1000 行可复现种子数据。基准客户端测量完整 HTTP 收发，不含日志落盘，支持并发 1、4、8 和重复试次。</p>
+<div class="documentation-codeblock"><span class="documentation-code-language">powershell</span><button class="documentation-copy" type="button" aria-label="复制代码">复制</button><pre><code>python -m pip install -r requirements-dev.txt -r requirements-benchmark.txt
+$env:PYTHONUTF8 = &quot;1&quot;
+python .\tests\benchmark_native.py `
+  --executable .\build\laravel-yi.exe `
+  --output C:\Temp\laravel-yi-benchmark `
+  --dataset-sizes 0,100,1000 `
+  --concurrency 1,4,8 `
+  --duration-seconds 2 `
+  --repetitions 3
+python .\tools\plot_performance.py `
+  --input C:\Temp\laravel-yi-benchmark\benchmark.json `
+  --output C:\Temp\laravel-yi-benchmark
+</code></pre></div><p><code>/api/version</code> 用于观察小响应的传输与服务基线；<code>/api/notes</code> 每次读取并返回当前整张表，观察数据行数对 SQL、序列化、延迟及工作集的影响。每个采样窗口都报告成功吞吐、P50/P95/P99/最大延迟、响应大小、服务进程 CPU 时间、周期采样的峰值工作集和失败数。每轮重复会重启服务并分配新的本机端口，再预热 10 次，以避免前一轮连接关闭后遗留的 TIME_WAIT 状态影响下一轮。CPU 百分比以单个逻辑处理器为 100%；基准本身占用的 CPU 未计入服务进程。</p>
+<p>结果目录含逐次试验 <code>benchmark.csv</code>、完整元数据 <code>benchmark.json</code>、汇总 <code>benchmark-summary.json</code>、公开数据快照，以及 Python Matplotlib 程序生成的 PNG/SVG 图表。任何 HTTP 或采样错误都会保存在原始结果中，并使整轮标为失败。短时抖动、调度、杀毒软件和宿主负载会影响结果；应保留机器、系统、exe SHA-256、并发、数据规模和运行次数一同解读。</p>
+<h2 id="测量边界"><a href="#测量边界">测量边界</a></h2>
+<p>这个基准测的是 Laravel 易 当前同步、每连接一次请求即关闭的实现和本机 SQLite 数据。它不代表生产容量、并发用户上限或不同机器之间的结果。与 Laravel Rust 比较必须在同一硬件、操作系统、数据库版本与数据集上分别编译并运行双方，公开构建命令、服务配置和原始测量文件；不能引用 Rust 官方测试的断言能力当作它的性能成绩。</p>
+<h2 id="本机结果"><a href="#本机结果">本机结果</a></h2>
+<p>Windows x86 独立程序的本轮测量共 54 个窗口（3 种数据规模 × 2 个路由 × 3 档并发 × 每项 3 次）。结果文件 <code>benchmark.json</code> 显示整轮未通过：4 个错误工作线程分布在 4 个 <code>/api/version</code> 并发 8 的窗口中，错误详情均为 Windows 客户端 <code>WinError 10055</code>。全量笔记接口 27 个窗口均无错误。这个客户端问题使整轮失败，报告保留初次测量与本次复测两份原始数据，不把它们说成 HTTP 服务端失败。</p>
+<p>在三个无错误的全量笔记采样中，读出 1000 行 SQLite 表的中位结果如下：</p>
+<div class="documentation-table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:right">并发</th>
+<th style="text-align:right">吞吐中位数 (RPS)</th>
+<th style="text-align:right">P50 (ms)</th>
+<th style="text-align:right">P95 (ms)</th>
+<th style="text-align:right">P99 (ms)</th>
+<th style="text-align:right">CPU (% / 单核)</th>
+<th style="text-align:right">工作集峰值 (MiB)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">29.72</td>
+<td style="text-align:right">27.53</td>
+<td style="text-align:right">50.21</td>
+<td style="text-align:right">57.82</td>
+<td style="text-align:right">72.2</td>
+<td style="text-align:right">11.35</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td style="text-align:right">41.20</td>
+<td style="text-align:right">95.46</td>
+<td style="text-align:right">107.51</td>
+<td style="text-align:right">115.30</td>
+<td style="text-align:right">97.3</td>
+<td style="text-align:right">11.36</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td style="text-align:right">43.62</td>
+<td style="text-align:right">180.82</td>
+<td style="text-align:right">196.64</td>
+<td style="text-align:right">205.10</td>
+<td style="text-align:right">99.4</td>
+<td style="text-align:right">11.41</td>
+</tr>
+</tbody>
+</table></div>
+<p>这是短时本机观测，不是 Laravel 易“最大容量”。CPU 数字以单个逻辑处理器为 100%，表格显示服务进程采样；8 并发时端到端延迟增长，而吞吐增幅有限，符合本版同步单线程实现的表现。其余错误窗口、全部逐次值及公开基准比较图都保存在验收 HTML 和配套 JSON/CSV/SVG/PNG 中。</p>
+</article>
+      <nav class="documentation-pagination" aria-label="相邻章节"><a class="" href="testing.html"><span>上一章</span>测试</a><a class="documentation-pagination-next" href="deployment.html"><span>下一章</span>运行与发布</a></nav>
+      <footer class="documentation-footer">Laravel 易 · 原生易语言实现 · 独立项目，参考 Laravel 官方文档组织</footer>
+    </main>
+    <aside class="documentation-toc" aria-label="本页内容"><div>本页内容</div><a class="documentation-toc-h2" href="#laravel-官方公开基准">Laravel 官方公开基准</a><a class="documentation-toc-h2" href="#hetzner-独立复测">Hetzner 独立复测</a><a class="documentation-toc-h2" href="#参考-laravel-rust-的数据测试">参考 Laravel Rust 的数据测试</a><a class="documentation-toc-h2" href="#原生-http-性能测量">原生 HTTP 性能测量</a><a class="documentation-toc-h2" href="#测量边界">测量边界</a><a class="documentation-toc-h2" href="#本机结果">本机结果</a></aside>
+  </div>
+  <dialog class="documentation-search-dialog" aria-label="搜索文档">
+    <form method="dialog" class="documentation-search-head"><label for="documentation-query">搜索文档</label><button aria-label="关闭搜索">Esc</button></form>
+    <input id="documentation-query" type="search" placeholder="输入路由、数据库或命令名称" autocomplete="off">
+    <ul class="documentation-search-results" aria-live="polite"></ul>
+  </dialog>
+</body>
+</html>

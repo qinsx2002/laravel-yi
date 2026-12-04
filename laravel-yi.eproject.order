@@ -1,0 +1,9 @@
+{
+  "Items": [
+    {
+      "Kind": "Folder",
+      "Name": "00_console",
+      "Items": [{ "Kind": "Elem", "Name": "入口" }]
+    }
+  ]
+}

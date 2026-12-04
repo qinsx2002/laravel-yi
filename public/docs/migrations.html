@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="description" content="迁移在首次使用笔记 API 前建立数据表。当前版本只有一条明确的建表 SQL，没有迁移账本和回滚命令。">
+  <title>迁移 · Laravel 易</title>
+  <link rel="stylesheet" href="assets/documentation.css">
+  <script src="assets/search-index.js" defer></script>
+  <script src="assets/documentation.js" defer></script>
+</head>
+<body class="documentation-body">
+  <a class="documentation-skip" href="#documentation-content">跳到正文</a>
+  <header class="documentation-header">
+    <a class="documentation-brand" href="index.html" aria-label="Laravel 易文档首页">Laravel <span>易</span></a>
+    <span class="documentation-header-rule"></span>
+    <span class="documentation-header-label">文档</span>
+    <span class="documentation-version">0.1</span>
+    <button class="documentation-search-trigger" type="button" data-open-search>搜索文档 <kbd>Ctrl K</kbd></button>
+    <a class="documentation-source" href="https://github.com/laravel/rust-framework/tree/0.x/docs" target="_blank" rel="noreferrer">上游参考 ↗</a>
+    <button class="documentation-theme" type="button" data-toggle-theme aria-label="切换颜色主题">◐</button>
+    <button class="documentation-menu" type="button" data-toggle-navigation aria-label="打开章节导航" aria-expanded="false">目录</button>
+  </header>
+  <div class="documentation-shell">
+    <aside class="documentation-sidebar" id="documentation-navigation" aria-label="文档章节"><section class="documentation-sidebar-group"><h2>开始使用</h2><a href="installation.html">安装</a><a href="structure.html">目录结构</a><a href="configuration.html">配置</a></section><section class="documentation-sidebar-group"><h2>架构概念</h2><a href="lifecycle.html">请求生命周期</a><a href="controllers.html">控制器与服务</a><a href="middleware.html">中间件</a></section><section class="documentation-sidebar-group"><h2>基础功能</h2><a href="routing.html">路由</a><a href="requests.html">请求</a><a href="responses.html">响应</a><a href="validation.html">验证</a><a href="console.html">命令行</a></section><section class="documentation-sidebar-group"><h2>数据库</h2><a href="database.html">数据库</a><a href="migrations.html" aria-current="page">迁移</a></section><section class="documentation-sidebar-group"><h2>测试与发布</h2><a href="testing.html">测试</a><a href="experiments.html">数据与性能实验</a><a href="deployment.html">运行与发布</a></section><section class="documentation-sidebar-group"><h2>项目说明</h2><a href="scope.html">实现范围与上游依据</a><a href="licensing.html">许可与贡献</a></section></aside>
+    <main class="documentation-main" id="documentation-content">
+      <div class="documentation-breadcrumb">文档 <span>/</span> 数据库</div>
+      <article class="documentation-article"><h1 id="迁移"><a href="#迁移">迁移</a></h1>
+<p>迁移在首次使用笔记 API 前建立数据表。当前版本只有一条明确的建表 SQL，没有迁移账本和回滚命令。</p>
+<h2 id="创建表"><a href="#创建表">创建表</a></h2>
+<p>文件位于 <code>database/migrations/001_create_notes.sql</code>：</p>
+<div class="documentation-codeblock"><span class="documentation-code-language">sql</span><button class="documentation-copy" type="button" aria-label="复制代码">复制</button><pre><code>CREATE TABLE IF NOT EXISTS notes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL CHECK (length(title) &gt; 0)
+);
+</code></pre></div><h2 id="执行迁移"><a href="#执行迁移">执行迁移</a></h2>
+<div class="documentation-codeblock"><span class="documentation-code-language">powershell</span><button class="documentation-copy" type="button" aria-label="复制代码">复制</button><pre><code>.\artisan.ps1 migrate
+</code></pre></div><p>使用自定义数据库时，迁移与服务传相同路径：</p>
+<div class="documentation-codeblock"><span class="documentation-code-language">powershell</span><button class="documentation-copy" type="button" aria-label="复制代码">复制</button><pre><code>.\artisan.ps1 migrate &quot;--database=C:\Data\notes.sqlite&quot;
+.\artisan.ps1 serve &quot;--database=C:\Data\notes.sqlite&quot;
+</code></pre></div><h2 id="重复运行"><a href="#重复运行">重复运行</a></h2>
+<p><code>IF NOT EXISTS</code> 使重复建表保留已有笔记。它不会检查现有表是否缺少列，也不会自动修改表结构。需要改变结构时，应写明新的变更步骤并验证实际 SQLite schema。</p>
+<h2 id="失败处理"><a href="#失败处理">失败处理</a></h2>
+<p>迁移文件缺失、空文件或 SQL 执行失败都会使命令非零退出。服务不偷偷迁移，避免一次 API 请求隐式改变数据库结构。</p>
+<p>当前版本没有 <code>migrate:rollback</code>、<code>migrate:fresh</code> 或 seed 命令；不要在此项目上直接执行官方 PHP/Rust 的迁移命令名称。</p>
+</article>
+      <nav class="documentation-pagination" aria-label="相邻章节"><a class="" href="database.html"><span>上一章</span>数据库</a><a class="documentation-pagination-next" href="testing.html"><span>下一章</span>测试</a></nav>
+      <footer class="documentation-footer">Laravel 易 · 原生易语言实现 · 独立项目，参考 Laravel 官方文档组织</footer>
+    </main>
+    <aside class="documentation-toc" aria-label="本页内容"><div>本页内容</div><a class="documentation-toc-h2" href="#创建表">创建表</a><a class="documentation-toc-h2" href="#执行迁移">执行迁移</a><a class="documentation-toc-h2" href="#重复运行">重复运行</a><a class="documentation-toc-h2" href="#失败处理">失败处理</a></aside>
+  </div>
+  <dialog class="documentation-search-dialog" aria-label="搜索文档">
+    <form method="dialog" class="documentation-search-head"><label for="documentation-query">搜索文档</label><button aria-label="关闭搜索">Esc</button></form>
+    <input id="documentation-query" type="search" placeholder="输入路由、数据库或命令名称" autocomplete="off">
+    <ul class="documentation-search-results" aria-live="polite"></ul>
+  </dialog>
+</body>
+</html>

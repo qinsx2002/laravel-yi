@@ -1,0 +1,49 @@
+{
+  "retrieved_on": "2026-12-04",
+  "official": {
+    "source": "https://laravel.com/blog/laravel-rust-benchmark",
+    "benchmark_repository": "https://github.com/laravel/laravel-framework-benchmarking-2026",
+    "repository_commit": "820bd6cde24f4b7cd7d0956874f724309ea0cb3e",
+    "published": "2026-12-01",
+    "author": "Sam Rose",
+    "last_updated": "2026-12-03 (Laravel Go figures added)",
+    "method": "k6 ramp from 1 to 2000 offered requests/second over 20 minutes; choose the best complete 10-second window with zero HTTP failures; 80% paginated listing and 20% detail reads; same small JSON API with MySQL",
+    "environment": "Laravel Cloud Canada Central; each app 1 vCPU / 4 GiB; dedicated MySQL 8.4 Pro database per app; isolated 2 vCPU / 8 GiB Linux arm64 load generator",
+    "laravel_php_runtime": "Laravel 13, Eloquent, Octane on FrankenPHP, PHP 8.5",
+    "results": [
+      {"framework": "Laravel Rust", "rps": 1774, "p50_ms": 65, "p95_ms": 112, "p99_ms": 137, "ram_reported": "179M"},
+      {"framework": "Rocket", "rps": 1623, "p50_ms": 110, "p95_ms": 173, "p99_ms": 213, "ram_reported": "146M"},
+      {"framework": "Beego", "rps": 1596, "p50_ms": 275, "p95_ms": 685, "p99_ms": 940, "ram_reported": "159M"},
+      {"framework": "Laravel Go", "rps": 1294, "p50_ms": 120, "p95_ms": 220, "p99_ms": 299, "ram_reported": "380M"},
+      {"framework": "Rails", "rps": 253, "p50_ms": 121, "p95_ms": 264, "p99_ms": 283, "ram_reported": "252M"},
+      {"framework": "Django", "rps": 183, "p50_ms": 689, "p95_ms": 946, "p99_ms": 987, "ram_reported": "147M"},
+      {"framework": "Laravel PHP", "rps": 97, "p50_ms": 1995, "p95_ms": 2634, "p99_ms": 2707, "ram_reported": "481M"}
+    ],
+    "steady_50_rps": {
+      "method": "five minutes at 50 offered requests/second; latency from the busiest complete 10-second window; CPU and memory are the highest recorded during the run",
+      "results": [
+        {"framework": "Laravel Rust", "p50_ms": 62, "p95_ms": 93, "p99_ms": 117, "cpu_percent": 4.2, "ram_reported": "16M"},
+        {"framework": "Laravel PHP", "p50_ms": 78, "p95_ms": 111, "p99_ms": 127, "cpu_percent": 52.4, "ram_reported": "134M"}
+      ]
+    }
+  },
+  "independent_hetzner": {
+    "source_repository": "https://github.com/hzeeshan/laravel-rust-bench",
+    "source_results": "https://github.com/hzeeshan/laravel-rust-bench/blob/main/results/RESULTS.md",
+    "repository_commit": "0e966dec97e73602bfff66d0718451ff0f5a839e",
+    "retrieved_on": "2026-12-04",
+    "method": "independent run using the official apps and k6 workload; median of three ramp runs; this small-VPS profile places the app, nginx and MySQL together",
+    "environment": "Hetzner server capped to 1 vCPU / 961 MiB (1 GB VPS profile)",
+    "results": [
+      {"variant": "Laravel Rust", "rps": 562.3, "rounds_rps": [564.0, 562.2, 562.3], "p95_ms": 3140, "app_cpu_peak_percent": 60},
+      {"variant": "Octane + FrankenPHP", "rps": 44.5, "rounds_rps": [43.8, 44.5, 45.2], "p95_ms": 2328, "app_cpu_peak_percent": 92},
+      {"variant": "nginx + PHP-FPM", "rps": 31.0, "rounds_rps": [29.4, 31.0, 32.4], "p95_ms": 2604, "app_cpu_peak_percent": 90}
+    ],
+    "steady_50_rps": [
+      {"variant": "Laravel Rust", "served_rps": 50.0, "failed_percent": 0.0, "p95_ms": 17, "app_cpu_mean_percent": 10.9, "app_memory_mib": 6.8},
+      {"variant": "Octane + FrankenPHP", "served_rps": 16.6, "failed_percent": 66.7, "p95_ms": 4995, "app_cpu_mean_percent": 90.9, "app_memory_mib": 109.5},
+      {"variant": "nginx + PHP-FPM", "served_rps": 1.2, "failed_percent": 97.6, "p95_ms": 4759, "app_cpu_mean_percent": 89.7, "app_memory_mib": 24.0}
+    ],
+    "interpretation": "562.3 / 44.5 is 12.6x versus Octane + FrankenPHP; 562.3 / 31.0 is 18.1x versus PHP-FPM. These are results from a different workload environment and are not directly comparable with Laravel Yi's local Windows test."
+  }
+}

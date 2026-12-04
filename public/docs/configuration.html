@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="description" content="应用通过命令行显式接收监听地址、端口和数据库路径。当前版本没有 `.env` 读取器，修改 Laravel PHP 或 Rust 的配置文件不会影响本应用。">
+  <title>配置 · Laravel 易</title>
+  <link rel="stylesheet" href="assets/documentation.css">
+  <script src="assets/search-index.js" defer></script>
+  <script src="assets/documentation.js" defer></script>
+</head>
+<body class="documentation-body">
+  <a class="documentation-skip" href="#documentation-content">跳到正文</a>
+  <header class="documentation-header">
+    <a class="documentation-brand" href="index.html" aria-label="Laravel 易文档首页">Laravel <span>易</span></a>
+    <span class="documentation-header-rule"></span>
+    <span class="documentation-header-label">文档</span>
+    <span class="documentation-version">0.1</span>
+    <button class="documentation-search-trigger" type="button" data-open-search>搜索文档 <kbd>Ctrl K</kbd></button>
+    <a class="documentation-source" href="https://github.com/laravel/rust-framework/tree/0.x/docs" target="_blank" rel="noreferrer">上游参考 ↗</a>
+    <button class="documentation-theme" type="button" data-toggle-theme aria-label="切换颜色主题">◐</button>
+    <button class="documentation-menu" type="button" data-toggle-navigation aria-label="打开章节导航" aria-expanded="false">目录</button>
+  </header>
+  <div class="documentation-shell">
+    <aside class="documentation-sidebar" id="documentation-navigation" aria-label="文档章节"><section class="documentation-sidebar-group"><h2>开始使用</h2><a href="installation.html">安装</a><a href="structure.html">目录结构</a><a href="configuration.html" aria-current="page">配置</a></section><section class="documentation-sidebar-group"><h2>架构概念</h2><a href="lifecycle.html">请求生命周期</a><a href="controllers.html">控制器与服务</a><a href="middleware.html">中间件</a></section><section class="documentation-sidebar-group"><h2>基础功能</h2><a href="routing.html">路由</a><a href="requests.html">请求</a><a href="responses.html">响应</a><a href="validation.html">验证</a><a href="console.html">命令行</a></section><section class="documentation-sidebar-group"><h2>数据库</h2><a href="database.html">数据库</a><a href="migrations.html">迁移</a></section><section class="documentation-sidebar-group"><h2>测试与发布</h2><a href="testing.html">测试</a><a href="experiments.html">数据与性能实验</a><a href="deployment.html">运行与发布</a></section><section class="documentation-sidebar-group"><h2>项目说明</h2><a href="scope.html">实现范围与上游依据</a><a href="licensing.html">许可与贡献</a></section></aside>
+    <main class="documentation-main" id="documentation-content">
+      <div class="documentation-breadcrumb">文档 <span>/</span> 开始使用</div>
+      <article class="documentation-article"><h1 id="配置"><a href="#配置">配置</a></h1>
+<p>应用通过命令行显式接收监听地址、端口和数据库路径。当前版本没有 <code>.env</code> 读取器，修改 Laravel PHP 或 Rust 的配置文件不会影响本应用。</p>
+<h2 id="默认配置"><a href="#默认配置">默认配置</a></h2>
+<div class="documentation-table-wrap"><table>
+<thead>
+<tr>
+<th>选项</th>
+<th>默认值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>命令</td>
+<td><code>serve</code></td>
+<td>不提供命令时启动服务</td>
+</tr>
+<tr>
+<td><code>--host</code></td>
+<td><code>127.0.0.1</code></td>
+<td>IPv4 数字地址</td>
+</tr>
+<tr>
+<td><code>--port</code></td>
+<td><code>8000</code></td>
+<td>1 到 65535 的整数</td>
+</tr>
+<tr>
+<td><code>--database</code></td>
+<td>当前目录的 <code>storage/notes.sqlite</code></td>
+<td>SQLite 文件路径</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="设置选项"><a href="#设置选项">设置选项</a></h2>
+<p>选项格式为 <code>--name=value</code>：</p>
+<div class="documentation-codeblock"><span class="documentation-code-language">powershell</span><button class="documentation-copy" type="button" aria-label="复制代码">复制</button><pre><code>.\artisan.ps1 serve --host=127.0.0.1 --port=8080 &quot;--database=C:\Data\notes.sqlite&quot;
+</code></pre></div><p>数据库父目录必须存在。迁移和服务需使用相同路径：</p>
+<div class="documentation-codeblock"><span class="documentation-code-language">powershell</span><button class="documentation-copy" type="button" aria-label="复制代码">复制</button><pre><code>.\artisan.ps1 migrate &quot;--database=C:\Data\notes.sqlite&quot;
+</code></pre></div><p>非法端口、未知命令或未知选项会明确报错，不会改回默认值继续运行。绑定端口失败时不会自动寻找其他端口。</p>
+<h2 id="工作目录"><a href="#工作目录">工作目录</a></h2>
+<p>原生入口明确将 <code>取运行目录()</code> 的上一级设为项目根目录，因此 exe 必须放在项目的 <code>build/</code> 下。易语言运行库会从 exe 所在目录启动；这一步让迁移和默认数据库稳定地相对于项目根目录定位，不依赖调用者的工作目录。</p>
+<p><code>artisan.ps1</code> 在调用期间切换到项目目录，执行结束后恢复调用者目录。自定义相对数据库路径也相对于项目根目录。</p>
+<h2 id="配置传递"><a href="#配置传递">配置传递</a></h2>
+<p><code>服务配置</code> 在命令入口创建，显式传入应用服务。数据库路径在处理请求时复制到当前 <code>HTTP请求</code>，由控制器传给服务与仓储，不使用可变全局连接。</p>
+<h2 id="支持范围"><a href="#支持范围">支持范围</a></h2>
+<p>监听地址只支持 IPv4 数字形式，不解析域名和 IPv6。系统路径受到易语言 ANSI 命令行能力影响；正文中的 UTF-8 中文和 emoji 不经过该路径编码过程。</p>
+</article>
+      <nav class="documentation-pagination" aria-label="相邻章节"><a class="" href="structure.html"><span>上一章</span>目录结构</a><a class="documentation-pagination-next" href="lifecycle.html"><span>下一章</span>请求生命周期</a></nav>
+      <footer class="documentation-footer">Laravel 易 · 原生易语言实现 · 独立项目，参考 Laravel 官方文档组织</footer>
+    </main>
+    <aside class="documentation-toc" aria-label="本页内容"><div>本页内容</div><a class="documentation-toc-h2" href="#默认配置">默认配置</a><a class="documentation-toc-h2" href="#设置选项">设置选项</a><a class="documentation-toc-h2" href="#工作目录">工作目录</a><a class="documentation-toc-h2" href="#配置传递">配置传递</a><a class="documentation-toc-h2" href="#支持范围">支持范围</a></aside>
+  </div>
+  <dialog class="documentation-search-dialog" aria-label="搜索文档">
+    <form method="dialog" class="documentation-search-head"><label for="documentation-query">搜索文档</label><button aria-label="关闭搜索">Esc</button></form>
+    <input id="documentation-query" type="search" placeholder="输入路由、数据库或命令名称" autocomplete="off">
+    <ul class="documentation-search-results" aria-live="polite"></ul>
+  </dialog>
+</body>
+</html>

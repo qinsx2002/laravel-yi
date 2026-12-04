@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="description" content="Laravel 易是用易语言编写的 HTTP 应用框架。你可以声明路由、接收请求、调用业务服务并返回 JSON；项目自带 SQLite 笔记 API，用于贯通从启动到持久化的完整链路。">
+  <title>安装 · Laravel 易</title>
+  <link rel="stylesheet" href="assets/documentation.css">
+  <script src="assets/search-index.js" defer></script>
+  <script src="assets/documentation.js" defer></script>
+</head>
+<body class="documentation-body">
+  <a class="documentation-skip" href="#documentation-content">跳到正文</a>
+  <header class="documentation-header">
+    <a class="documentation-brand" href="index.html" aria-label="Laravel 易文档首页">Laravel <span>易</span></a>
+    <span class="documentation-header-rule"></span>
+    <span class="documentation-header-label">文档</span>
+    <span class="documentation-version">0.1</span>
+    <button class="documentation-search-trigger" type="button" data-open-search>搜索文档 <kbd>Ctrl K</kbd></button>
+    <a class="documentation-source" href="https://github.com/laravel/rust-framework/tree/0.x/docs" target="_blank" rel="noreferrer">上游参考 ↗</a>
+    <button class="documentation-theme" type="button" data-toggle-theme aria-label="切换颜色主题">◐</button>
+    <button class="documentation-menu" type="button" data-toggle-navigation aria-label="打开章节导航" aria-expanded="false">目录</button>
+  </header>
+  <div class="documentation-shell">
+    <aside class="documentation-sidebar" id="documentation-navigation" aria-label="文档章节"><section class="documentation-sidebar-group"><h2>开始使用</h2><a href="installation.html" aria-current="page">安装</a><a href="structure.html">目录结构</a><a href="configuration.html">配置</a></section><section class="documentation-sidebar-group"><h2>架构概念</h2><a href="lifecycle.html">请求生命周期</a><a href="controllers.html">控制器与服务</a><a href="middleware.html">中间件</a></section><section class="documentation-sidebar-group"><h2>基础功能</h2><a href="routing.html">路由</a><a href="requests.html">请求</a><a href="responses.html">响应</a><a href="validation.html">验证</a><a href="console.html">命令行</a></section><section class="documentation-sidebar-group"><h2>数据库</h2><a href="database.html">数据库</a><a href="migrations.html">迁移</a></section><section class="documentation-sidebar-group"><h2>测试与发布</h2><a href="testing.html">测试</a><a href="experiments.html">数据与性能实验</a><a href="deployment.html">运行与发布</a></section><section class="documentation-sidebar-group"><h2>项目说明</h2><a href="scope.html">实现范围与上游依据</a><a href="licensing.html">许可与贡献</a></section></aside>
+    <main class="documentation-main" id="documentation-content">
+      <div class="documentation-breadcrumb">文档 <span>/</span> 开始使用</div>
+      <article class="documentation-article"><h1 id="安装"><a href="#安装">安装</a></h1>
+<p>Laravel 易是用易语言编写的 HTTP 应用框架。你可以声明路由、接收请求、调用业务服务并返回 JSON；项目自带 SQLite 笔记 API，用于贯通从启动到持久化的完整链路。</p>
+<h2 id="认识-laravel-易"><a href="#认识-laravel-易">认识 Laravel 易</a></h2>
+<p>这份手册采用 Laravel 官方文档的章节组织和阅读方式，示例使用本项目的易语言 API。Laravel 易是独立实现，不是 Laravel 官方发行版；本版实现范围见<a href="scope.html">实现范围</a>。</p>
+<p>运行时目标是 Windows 10/11 的 32 位控制台程序。HTTP 由 Winsock 提供，SQLite 来自系统的 <code>winsqlite3.dll</code>，不需要 PHP、Rust、Python 或 Node.js 服务作为运行依赖。</p>
+<h2 id="环境要求"><a href="#环境要求">环境要求</a></h2>
+<div class="documentation-table-wrap"><table>
+<thead>
+<tr>
+<th>工具</th>
+<th>要求</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>操作系统</td>
+<td>Windows 10/11，提供 32 位 Winsock 和 SQLite DLL</td>
+</tr>
+<tr>
+<td>易语言</td>
+<td>合法可用的 5.x 环境，包含系统核心支持库</td>
+</tr>
+<tr>
+<td>TextECode</td>
+<td>0.2.4，用于把文本源码还原为 <code>.e</code> 工程</td>
+</tr>
+<tr>
+<td>编译入口</td>
+<td>支持 <code>/o</code> 的 eplc，或易语言 IDE</td>
+</tr>
+<tr>
+<td>开发检查</td>
+<td>Python 3.10+，依赖见 <code>requirements-dev.txt</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>易语言官方入口：<a href="https://www.dywt.com.cn/pdown.htm">https://www.dywt.com.cn/pdown.htm</a>。TextECode 发行包：<a href="https://github.com/OpenEpl/TextECode/releases/tag/v0.2.4">https://github.com/OpenEpl/TextECode/releases/tag/v0.2.4</a>。</p>
+<blockquote>
+<p>本项目不附带编译器或授权文件。源码还原、IDE 调试与独立 exe 编译是三个不同步骤；本轮三者均已实际执行，独立 exe 也已单独运行回归。</p>
+</blockquote>
+<h2 id="已验证的运行包"><a href="#已验证的运行包">已验证的运行包</a></h2>
+<p>本轮本机验收产物在 <code>build/laravel-yi.exe</code> 和 <code>build/krnln.fnr</code>，两者属于被 Git 忽略的本机文件，不包含在 MIT 源码发布中。开源使用者需要准备易语言编译环境并自己构建；保持项目目录结构，在 <code>build/</code> 放置 exe 和编译所需运行库，再运行 <code>artisan.ps1 about</code>、迁移与启动命令。运行不需要 TextECode 或编译器。工具来源与未验证范围见<a href="testing.html">测试</a>。</p>
+<h2 id="构建应用"><a href="#构建应用">构建应用</a></h2>
+<p>在 Windows PowerShell 中进入项目目录：</p>
+<div class="documentation-codeblock"><span class="documentation-code-language">powershell</span><button class="documentation-copy" type="button" aria-label="复制代码">复制</button><pre><code>.\tools\build.ps1 -Compiler &quot;C:\Tools\eplc.exe&quot; -TextECode &quot;C:\Tools\TextECode.exe&quot;
+</code></pre></div><p>脚本先执行 TextECode 还原，再调用原生编译器。还原过程有语义诊断、工具非零退出或输出缺失时，构建失败；不会启动旧产物。</p>
+<p>本轮实测使用 TextECode 0.2.4 还原，再在易语言 5.93 环境中普通编译。使用 IDE 的步骤如下：</p>
+<div class="documentation-codeblock"><span class="documentation-code-language">powershell</span><button class="documentation-copy" type="button" aria-label="复制代码">复制</button><pre><code>New-Item -ItemType Directory -Force build
+$env:PATH = &quot;C:\Tools\易语言\lib;&quot; + $env:PATH
+TextECode restore laravel-yi.eproject build/laravel-yi.e
+</code></pre></div><p>把示例支持库目录改成实际安装目录；工程声明的是 <code>krnln.fne</code>。在 IDE 中打开生成的 <code>.e</code>，使用 F7 普通编译，将输出保存为项目的 <code>build/laravel-yi.exe</code>，并将所需的 <code>krnln.fnr</code> 放到同目录。Windows 自带的 <code>winsqlite3.dll</code> 不需要从 IDE 安装目录复制。</p>
+<p><code>build.ps1</code> 的命令行编译器入口本轮未实测；不要把 IDE 编译结果当作该入口已验证。</p>
+<p><code>.ecode</code> 是文本源码，不能改名为 <code>.e</code> 后直接运行。<code>.eproject</code> 声明 Windows 控制台类型、系统核心支持库和源码目录。</p>
+<h2 id="数据库与迁移"><a href="#数据库与迁移">数据库与迁移</a></h2>
+<p>首次运行笔记 API 前创建表：</p>
+<div class="documentation-codeblock"><span class="documentation-code-language">powershell</span><button class="documentation-copy" type="button" aria-label="复制代码">复制</button><pre><code>.\artisan.ps1 migrate
+</code></pre></div><p>默认数据库位于 <code>storage/notes.sqlite</code>。迁移可重复执行，保留已有记录。详情见<a href="migrations.html">迁移</a>。</p>
+<h2 id="启动应用"><a href="#启动应用">启动应用</a></h2>
+<div class="documentation-codeblock"><span class="documentation-code-language">powershell</span><button class="documentation-copy" type="button" aria-label="复制代码">复制</button><pre><code>.\artisan.ps1 serve --host=127.0.0.1 --port=8000
+</code></pre></div><p>在另一个终端访问：</p>
+<div class="documentation-codeblock"><span class="documentation-code-language">powershell</span><button class="documentation-copy" type="button" aria-label="复制代码">复制</button><pre><code>curl.exe http://127.0.0.1:8000/up
+curl.exe -X POST http://127.0.0.1:8000/api/notes --data-urlencode &quot;title=第一条笔记&quot;
+curl.exe http://127.0.0.1:8000/api/notes
+</code></pre></div><p>服务在前台运行，使用 Ctrl+C 停止。<code>/up</code> 检查请求链可应答；数据库验证需要实际访问笔记接口。</p>
+<h2 id="阅读手册"><a href="#阅读手册">阅读手册</a></h2>
+<p>先阅读<a href="structure.html">目录结构</a>和<a href="routing.html">路由</a>，再通过<a href="requests.html">请求</a>、<a href="responses.html">响应</a>、<a href="database.html">数据库</a>完成一个接口。当前验证范围和回归命令见<a href="testing.html">测试</a>。</p>
+</article>
+      <nav class="documentation-pagination" aria-label="相邻章节"><a class="documentation-pagination-next" href="structure.html"><span>下一章</span>目录结构</a></nav>
+      <footer class="documentation-footer">Laravel 易 · 原生易语言实现 · 独立项目，参考 Laravel 官方文档组织</footer>
+    </main>
+    <aside class="documentation-toc" aria-label="本页内容"><div>本页内容</div><a class="documentation-toc-h2" href="#认识-laravel-易">认识 Laravel 易</a><a class="documentation-toc-h2" href="#环境要求">环境要求</a><a class="documentation-toc-h2" href="#已验证的运行包">已验证的运行包</a><a class="documentation-toc-h2" href="#构建应用">构建应用</a><a class="documentation-toc-h2" href="#数据库与迁移">数据库与迁移</a><a class="documentation-toc-h2" href="#启动应用">启动应用</a><a class="documentation-toc-h2" href="#阅读手册">阅读手册</a></aside>
+  </div>
+  <dialog class="documentation-search-dialog" aria-label="搜索文档">
+    <form method="dialog" class="documentation-search-head"><label for="documentation-query">搜索文档</label><button aria-label="关闭搜索">Esc</button></form>
+    <input id="documentation-query" type="search" placeholder="输入路由、数据库或命令名称" autocomplete="off">
+    <ul class="documentation-search-results" aria-live="polite"></ul>
+  </dialog>
+</body>
+</html>
