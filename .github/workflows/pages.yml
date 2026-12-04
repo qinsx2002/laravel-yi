@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "docs/**"
+      - "ecosystem/yi-notes/**"
       - "README.md"
       - "README.en.md"
       - "public/docs/**"
@@ -49,6 +50,7 @@ jobs:
           python tools/build_docs.py
           python tests/check_docs.py
           python tests/check_performance.py
+          python ecosystem/yi-notes/tools/check.py
           touch public/docs/.nojekyll
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

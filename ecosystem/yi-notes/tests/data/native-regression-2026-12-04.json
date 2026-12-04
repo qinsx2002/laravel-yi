@@ -1,0 +1,264 @@
+{
+  "passed": true,
+  "checks": [
+    "原生服务返回真实 HTML 与安全响应头",
+    "HEAD 静态资源不发送正文",
+    "禁止读取数据库和任意文件",
+    "拒绝错误方法与非法路由参数",
+    "空库读取",
+    "空正文空分组保持为空文本而非NULL",
+    "清理本轮空文本测试记录",
+    "中文 emoji 引号换行 SQL 形状正文逐字段往返",
+    "创建时间与初始版本",
+    "活动笔记不能永久删除",
+    "空标题验证",
+    "状态和置顶验证",
+    "浏览器跨站写入被拒绝",
+    "Sec-Fetch-Site 跨站写入被拒绝",
+    "跨多个网络缓冲区的正文完整保存",
+    "旧版本更新返回409",
+    "冲突后保留较新正文",
+    "状态变更 archived / revision 3",
+    "状态变更 active / revision 4",
+    "状态变更 trashed / revision 5",
+    "状态变更 active / revision 6",
+    "永久删除校验版本",
+    "回收站笔记永久删除",
+    "独立 SQLite 逐字段与总数断言",
+    "原生进程重启持久化"
+  ],
+  "timings": [
+    {
+      "method": "GET",
+      "path": "/up",
+      "status": 200,
+      "elapsed_ms": 550.607,
+      "request_bytes": 0,
+      "response_bytes": 15
+    },
+    {
+      "method": "GET",
+      "path": "/",
+      "status": 200,
+      "elapsed_ms": 9.3,
+      "request_bytes": 0,
+      "response_bytes": 2556
+    },
+    {
+      "method": "HEAD",
+      "path": "/assets/workspace.css",
+      "status": 200,
+      "elapsed_ms": 9.661,
+      "request_bytes": 0,
+      "response_bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/database.sql",
+      "status": 404,
+      "elapsed_ms": 1.837,
+      "request_bytes": 0,
+      "response_bytes": 23
+    },
+    {
+      "method": "GET",
+      "path": "/assets/../database.sql",
+      "status": 404,
+      "elapsed_ms": 1.713,
+      "request_bytes": 0,
+      "response_bytes": 23
+    },
+    {
+      "method": "POST",
+      "path": "/",
+      "status": 405,
+      "elapsed_ms": 22.245,
+      "request_bytes": 0,
+      "response_bytes": 32
+    },
+    {
+      "method": "PUT",
+      "path": "/api/documents/abc",
+      "status": 404,
+      "elapsed_ms": 3.809,
+      "request_bytes": 220,
+      "response_bytes": 23
+    },
+    {
+      "method": "GET",
+      "path": "/api/documents",
+      "status": 200,
+      "elapsed_ms": 13.204,
+      "request_bytes": 0,
+      "response_bytes": 11
+    },
+    {
+      "method": "POST",
+      "path": "/api/documents",
+      "status": 201,
+      "elapsed_ms": 17.598,
+      "request_bytes": 92,
+      "response_bytes": 197
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/documents/1?revision=1",
+      "status": 204,
+      "elapsed_ms": 11.824,
+      "request_bytes": 0,
+      "response_bytes": 0
+    },
+    {
+      "method": "POST",
+      "path": "/api/documents",
+      "status": 201,
+      "elapsed_ms": 15.669,
+      "request_bytes": 220,
+      "response_bytes": 274
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/documents/2?revision=1",
+      "status": 409,
+      "elapsed_ms": 15.186,
+      "request_bytes": 0,
+      "response_bytes": 64
+    },
+    {
+      "method": "POST",
+      "path": "/api/documents",
+      "status": 422,
+      "elapsed_ms": 14.329,
+      "request_bytes": 176,
+      "response_bytes": 31
+    },
+    {
+      "method": "POST",
+      "path": "/api/documents",
+      "status": 422,
+      "elapsed_ms": 1.794,
+      "request_bytes": 220,
+      "response_bytes": 35
+    },
+    {
+      "method": "POST",
+      "path": "/api/documents",
+      "status": 422,
+      "elapsed_ms": 15.351,
+      "request_bytes": 219,
+      "response_bytes": 56
+    },
+    {
+      "method": "POST",
+      "path": "/api/documents",
+      "status": 400,
+      "elapsed_ms": 15.697,
+      "request_bytes": 220,
+      "response_bytes": 49
+    },
+    {
+      "method": "POST",
+      "path": "/api/documents",
+      "status": 400,
+      "elapsed_ms": 1.844,
+      "request_bytes": 220,
+      "response_bytes": 49
+    },
+    {
+      "method": "PUT",
+      "path": "/api/documents/2",
+      "status": 200,
+      "elapsed_ms": 828.48,
+      "request_bytes": 59636,
+      "response_bytes": 29009
+    },
+    {
+      "method": "PUT",
+      "path": "/api/documents/2",
+      "status": 409,
+      "elapsed_ms": 27.713,
+      "request_bytes": 316,
+      "response_bytes": 64
+    },
+    {
+      "method": "GET",
+      "path": "/api/documents",
+      "status": 200,
+      "elapsed_ms": 620.122,
+      "request_bytes": 0,
+      "response_bytes": 29009
+    },
+    {
+      "method": "PUT",
+      "path": "/api/documents/2",
+      "status": 200,
+      "elapsed_ms": 694.42,
+      "request_bytes": 59638,
+      "response_bytes": 29011
+    },
+    {
+      "method": "PUT",
+      "path": "/api/documents/2",
+      "status": 200,
+      "elapsed_ms": 783.319,
+      "request_bytes": 59636,
+      "response_bytes": 29009
+    },
+    {
+      "method": "PUT",
+      "path": "/api/documents/2",
+      "status": 200,
+      "elapsed_ms": 935.382,
+      "request_bytes": 59637,
+      "response_bytes": 29010
+    },
+    {
+      "method": "PUT",
+      "path": "/api/documents/2",
+      "status": 200,
+      "elapsed_ms": 743.155,
+      "request_bytes": 59636,
+      "response_bytes": 29009
+    },
+    {
+      "method": "POST",
+      "path": "/api/documents",
+      "status": 201,
+      "elapsed_ms": 48.209,
+      "request_bytes": 221,
+      "response_bytes": 275
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/documents/3?revision=999",
+      "status": 409,
+      "elapsed_ms": 12.425,
+      "request_bytes": 0,
+      "response_bytes": 64
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/documents/3?revision=1",
+      "status": 204,
+      "elapsed_ms": 11.134,
+      "request_bytes": 0,
+      "response_bytes": 0
+    },
+    {
+      "method": "GET",
+      "path": "/up",
+      "status": 200,
+      "elapsed_ms": 521.21,
+      "request_bytes": 0,
+      "response_bytes": 15
+    },
+    {
+      "method": "GET",
+      "path": "/api/documents",
+      "status": 200,
+      "elapsed_ms": 610.526,
+      "request_bytes": 0,
+      "response_bytes": 29009
+    }
+  ]
+}

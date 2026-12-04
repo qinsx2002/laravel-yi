@@ -30,3 +30,7 @@ Laravel 易源码按根目录 `LICENSE` 中的 MIT License 发布。下面列出
 `tests/data/laravel_rust_public_benchmarks.json` 保存从公开报告抄录的性能数字和来源链接，不含外部程序代码：Laravel 官方基准文章/仓库，以及 `hzeeshan/laravel-rust-bench` 的独立 Hetzner 复测。数值按来源标注并用于绘图、说明环境；报告与图表不代表相关作者为 Laravel 易 背书。外部数据归其来源，遵循来源页面与仓库适用的权利声明。
 
 上游快照及提交号记载于 `docs/2026-12-04-参考与范围.md` 和文档站。若后续新增 vendored 源码、素材或打包依赖，合并前必须将对应许可和版权声明补入本文件。
+
+## 易笺生态应用
+
+`ecosystem/yi-notes` 使用 Marked 15.0.12、DOMPurify 3.2.7 和 Host Grotesk，许可及来源见[应用第三方说明](ecosystem/yi-notes/THIRD-PARTY-NOTICES.md)。原许可文件随依赖保存，运行时不访问 CDN。

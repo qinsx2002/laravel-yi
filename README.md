@@ -47,6 +47,16 @@ Windows 10、32 位易语言独立程序、本机 SQLite，`GET /api/notes` 全�
 
 社区与本机分面图采用各自坐标轴；统一排行和分面图均保留各自测量口径，不据此计算跨环境加速倍数。
 
+## 首个生态应用：易笺 Yi Notes
+
+[易笺源码与双语 README](ecosystem/yi-notes/README.md) · [在线使用手册](https://qinsx2002.github.io/laravel-yi/yi-notes.html)
+
+个人 Markdown 知识工作台：三栏界面、分组搜索、编辑预览、置顶归档、回收站、版本冲突、导入导出。一个原生易语言 EXE 直接提供网页与 SQLite API；运行时不需要 Node、Python 或云服务。
+
+![易笺工作台](ecosystem/yi-notes/docs/assets/workspace.png)
+
+已完成 25 项原生回归和 41 项真实浏览器检查，含进程重启持久化及五档屏宽；[实测与请求耗时图表](ecosystem/yi-notes/docs/2026-12-04-实测结果.md)完整记录性能与限制。默认单人本机运行，MIT 开源。
+
 ## 功能范围
 
 - 原生 Winsock HTTP 服务和 Windows 系统 SQLite。

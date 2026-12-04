@@ -99,6 +99,8 @@ def build():
     shutil.copytree(ROOT / "assets/performance", assets_out / "performance", dirs_exist_ok=True)
     shutil.copytree(ROOT / "tests/data/native-benchmark-2026-12-04",
                     assets_out / "native-benchmark-2026-12-04", dirs_exist_ok=True)
+    shutil.copytree(ROOT / "ecosystem/yi-notes/docs/assets",
+                    assets_out / "yi-notes", dirs_exist_ok=True)
     for index, page in enumerate(pages):
         article, headings = render_markdown(page["content"])
         toc = ''.join(f'<a class="documentation-toc-{tag}" href="#{identifier}">{html.escape(title)}</a>'

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN" data-type="software" data-theme="light" data-radius="soft" data-buttons="solid" data-motion="quiet">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="description" content="易笺 · 基于 Laravel 易的个人 Markdown 知识工作台。">
+  <title>易笺 · 个人知识工作台</title>
+  <link rel="icon" href="/assets/brand.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/host-grotesk.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="/assets/workspace.css">
+  <script defer src="/assets/marked.umd.js"></script>
+  <script defer src="/assets/purify.min.js"></script>
+  <script type="module" src="/assets/app.js"></script>
+</head>
+<body>
+<!-- Software workspace. Signal red / Host Grotesk. Purpose-built application layout; no marketing hero, effects or timed loops. -->
+<a class="workspace-skip" href="#workspace-content">跳到笔记正文</a>
+<div id="workspace-root" class="workspace-shell" aria-busy="true">
+  <div class="workspace-boot"><img src="/assets/brand.svg" width="44" height="44" alt=""><h1>易笺</h1><p>正在连接你的知识工作台…</p></div>
+</div>
+<noscript>易笺的编辑与预览需要启用 JavaScript。笔记存储在本机 SQLite 中。</noscript>
+<div id="workspace-notice" class="workspace-notice" role="status" aria-live="polite" hidden></div>
+<input id="workspace-import" type="file" accept=".md,.markdown,text/markdown" hidden>
+<dialog id="workspace-command" class="workspace-dialog" aria-labelledby="workspace-command-title">
+  <div class="workspace-command-heading"><h2 id="workspace-command-title">工作台命令</h2><kbd>Esc</kbd></div>
+  <label class="workspace-search workspace-command-search"><span>⌕</span><input id="workspace-command-query" placeholder="搜索命令…" autocomplete="off" aria-label="搜索工作台命令"></label>
+  <div id="workspace-command-results" class="workspace-command-results"></div>
+</dialog>
+<dialog id="workspace-confirm" class="workspace-dialog" aria-labelledby="workspace-confirm-title">
+  <h2 id="workspace-confirm-title">确认操作</h2><p id="workspace-confirm-message"></p>
+  <div class="workspace-dialog-actions"><button class="workspace-button" data-confirm="cancel">取消</button><button class="workspace-button workspace-primary" data-confirm="accept">确认操作</button></div>
+</dialog>
+</body>
+</html>

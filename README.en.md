@@ -103,3 +103,11 @@ python tools/plot_performance.py `
 - Licensed under the [MIT License](LICENSE). See [third-party notices](THIRD-PARTY-NOTICES.md) and [contribution guide](CONTRIBUTING.md).
 
 Laravel is a trademark of its respective owner. This is an independent project and is not affiliated with or endorsed by Laravel.
+
+## Ecosystem: Yi Notes
+
+[Yi Notes](ecosystem/yi-notes/README.en.md) is a personal Markdown workspace with responsive reading and editing, notebook groups, search, pinning, archives, recoverable trash, revision conflicts and file import/export. One native E language executable serves the interface and SQLite API, with no Node or Python runtime server.
+
+![Yi Notes workspace](ecosystem/yi-notes/docs/assets/workspace.png)
+
+Verified with 25 native regression checks and 41 real-browser checks, including process restart persistence and five viewport sizes. The application targets single-user local use under MIT. [Measured results and request-time chart](ecosystem/yi-notes/docs/2026-12-04-实测结果.md) include actual limitations.

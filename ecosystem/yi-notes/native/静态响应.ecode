@@ -1,0 +1,69 @@
+.数据类型 易笺报文
+    .成员 状态, 整数型
+    .成员 正文, 字节集
+    .成员 类型, 文本型
+    .成员 附加头, 文本型
+
+.程序集 易笺Web响应
+
+.子程序 易笺_静态文件, 易笺报文
+    .参数 路径, 文本型
+    .局部变量 结果, 易笺报文
+    .局部变量 文件, 文本型
+
+    文件 = 路径
+    .如果真 (路径 == "/")
+        文件 = "/index.html"
+    .如果真结束
+    结果.正文 = 读入文件 (取当前目录 () + "\web" + 文件)
+    结果.状态 = #HTTP成功
+    结果.类型 = 易笺_文件类型 (文件)
+    .如果真 (取字节集长度 (结果.正文) == 0)
+        结果.状态 = #HTTP服务器错误
+        结果.类型 = "text/plain; charset=utf-8"
+        结果.正文 = 到字节集 ("Application asset missing: " + 文件)
+    .如果真结束
+    返回 (结果)
+
+.子程序 易笺_文件类型, 文本型
+    .参数 文件, 文本型
+
+    .判断开始 (取文本右边 (文件, 5) == ".html")
+        返回 ("text/html; charset=utf-8")
+    .判断 (取文本右边 (文件, 4) == ".css")
+        返回 ("text/css; charset=utf-8")
+    .判断 (取文本右边 (文件, 3) == ".js")
+        返回 ("text/javascript; charset=utf-8")
+    .判断 (取文本右边 (文件, 4) == ".svg")
+        返回 ("image/svg+xml")
+    .判断 (取文本右边 (文件, 4) == ".ttf")
+        返回 ("font/ttf")
+    .默认
+        系统_致命错误 ("Unknown static asset type")
+    .判断结束
+    返回 ("")
+
+.子程序 易笺_编码, 字节集
+    .参数 报文, 易笺报文
+    .参数 仅头, 逻辑型
+    .局部变量 头, 文本型
+    .局部变量 短语, 文本型
+
+    .如果 (报文.状态 == #HTTP冲突)
+        短语 = "Conflict"
+    .否则
+        短语 = 响应_状态短语 (报文.状态)
+    .如果结束
+    头 = "HTTP/1.1 " + 到文本 (报文.状态) + " " + 短语 + #换行符
+    头 = 头 + "Content-Type: " + 报文.类型 + #换行符
+    .如果真 (报文.状态 != #HTTP无内容)
+        头 = 头 + "Content-Length: " + 到文本 (取字节集长度 (报文.正文)) + #换行符
+    .如果真结束
+    头 = 头 + "Connection: close" + #换行符 + "Cache-Control: no-store" + #换行符
+    头 = 头 + "X-Content-Type-Options: nosniff" + #换行符 + "Referrer-Policy: no-referrer" + #换行符
+    头 = 头 + "Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; font-src 'self'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'; form-action 'self'" + #换行符
+    头 = 头 + 报文.附加头 + #换行符
+    .如果真 (仅头)
+        返回 (到字节集 (头))
+    .如果真结束
+    返回 (到字节集 (头) + 报文.正文)

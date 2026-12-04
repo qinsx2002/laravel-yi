@@ -1,0 +1,132 @@
+.程序集 易笺文档服务
+
+.子程序 易笺_读取文档, HTTP响应
+    .参数 请求, HTTP请求
+    .局部变量 选项, 易笺查询
+    .局部变量 结果, 数据库结果
+
+    选项.路径 = 请求.数据库路径
+    选项.SQL = "SELECT id,title,body,notebook,pinned,status,revision,created_at,updated_at FROM documents ORDER BY pinned DESC,updated_at DESC,id DESC"
+    结果 = 易笺数据库_执行 (选项)
+    返回 (易笺_结果响应 (结果, #HTTP成功))
+
+.子程序 易笺_写入文档, HTTP响应
+    .参数 请求, HTTP请求
+    .局部变量 选项, 易笺查询
+    .局部变量 结果, 数据库结果
+    .局部变量 错误, 文本型
+
+    .如果真 (请求_媒体类型 (请求) != "application/x-www-form-urlencoded")
+        返回 (响应_错误 (#HTTP媒体类型不支持, "Use application/x-www-form-urlencoded"))
+    .如果真结束
+    错误 = 易笺_验证文档 (请求)
+    .如果真 (错误 != "")
+        返回 (响应_错误 (#HTTP验证失败, 错误))
+    .如果真结束
+    选项 = 易笺_写入选项 (请求)
+    结果 = 易笺数据库_执行 (选项)
+    .如果真 (结果.错误 != "")
+        返回 (易笺_结果响应 (结果, #HTTP服务器错误))
+    .如果真结束
+    .如果真 (请求.方法 == "PUT" 且 结果.行数 == 0)
+        返回 (响应_JSON ("{" + 文本_JSON字符串 ("message") + ":" + 文本_JSON字符串 ("Document changed or deleted. Reload before saving.") + "}", #HTTP冲突))
+    .如果真结束
+    .如果真 (请求.方法 == "POST")
+        返回 (易笺_结果响应 (结果, #HTTP已创建))
+    .如果真结束
+    返回 (易笺_结果响应 (结果, #HTTP成功))
+
+.子程序 易笺_验证文档, 文本型
+    .参数 请求, HTTP请求
+    .局部变量 值, 文本结果
+
+    值 = 易笺_输入 (请求, "title")
+    .如果真 (值.错误 != "" 或 删首尾空 (值.值) == "")
+        返回 ("title is required")
+    .如果真结束
+    值 = 易笺_输入 (请求, "pinned")
+    .如果真 (值.值 != "0" 且 值.值 != "1")
+        返回 ("pinned must be 0 or 1")
+    .如果真结束
+    值 = 易笺_输入 (请求, "status")
+    .如果真 (值.值 != "active" 且 值.值 != "archived" 且 值.值 != "trashed")
+        返回 ("status must be active, archived or trashed")
+    .如果真结束
+    返回 (易笺_验证内容 (请求))
+
+.子程序 易笺_验证内容, 文本型
+    .参数 请求, HTTP请求
+    .局部变量 名称, 文本型, , "0"
+    .局部变量 序号, 整数型
+    .局部变量 值, 文本结果
+
+    名称 = 分割文本 ("body|notebook", "|", )
+    .计次循环首 (取数组成员数 (名称), 序号)
+        值 = 易笺_输入 (请求, 名称 [序号])
+        .如果真 (值.错误 != "")
+            返回 (值.错误)
+        .如果真结束
+    .计次循环尾 ()
+    返回 (易笺_验证版本 (请求))
+
+.子程序 易笺_验证版本, 文本型
+    .参数 请求, HTTP请求
+    .局部变量 值, 文本结果
+
+    .如果真 (请求.方法 != "PUT")
+        返回 ("")
+    .如果真结束
+    值 = 易笺_输入 (请求, "revision")
+    .如果真 (文本_是数字 (值.值) == 假 或 值.值 == "0")
+        返回 ("revision must be a positive integer")
+    .如果真结束
+    返回 ("")
+
+.子程序 易笺_写入选项, 易笺查询
+    .参数 请求, HTTP请求
+    .局部变量 选项, 易笺查询
+
+    选项.路径 = 请求.数据库路径
+    选项.表单 = 请求.正文
+    选项.字段 = "title|body|notebook|pinned|status"
+    选项.SQL = "INSERT INTO documents(title,body,notebook,pinned,status) VALUES(?,?,?,?,?)"
+    .如果真 (请求.方法 == "PUT")
+        选项.SQL = "UPDATE documents SET title=?,body=?,notebook=?,pinned=?,status=?,revision=revision+1,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND revision=?"
+        选项.字段 = 选项.字段 + "|id|revision"
+        选项.表单 = 选项.表单 + "&id=" + 请求.路由参数
+    .如果真结束
+    选项.SQL = 选项.SQL + " RETURNING id,title,body,notebook,pinned,status,revision,created_at,updated_at"
+    返回 (选项)
+
+.子程序 易笺_删除文档, HTTP响应
+    .参数 请求, HTTP请求
+    .局部变量 选项, 易笺查询
+    .局部变量 值, 文本结果
+    .局部变量 结果, 数据库结果
+
+    值 = 易笺_字段 (请求.查询串, "revision")
+    .如果真 (文本_是数字 (值.值) == 假)
+        返回 (响应_错误 (#HTTP验证失败, "revision is required"))
+    .如果真结束
+    选项.路径 = 请求.数据库路径
+    选项.SQL = "DELETE FROM documents WHERE id=? AND revision=? AND status='trashed'"
+    选项.字段 = "id|revision"
+    选项.表单 = 请求.查询串 + "&id=" + 请求.路由参数
+    结果 = 易笺数据库_执行 (选项)
+    .如果真 (结果.错误 != "")
+        返回 (易笺_结果响应 (结果, #HTTP服务器错误))
+    .如果真结束
+    .如果真 (结果.影响行数 == 0)
+        返回 (响应_JSON ("{" + 文本_JSON字符串 ("message") + ":" + 文本_JSON字符串 ("Only an unchanged trashed document can be deleted.") + "}", #HTTP冲突))
+    .如果真结束
+    返回 (响应_JSON ("", #HTTP无内容))
+
+.子程序 易笺_结果响应, HTTP响应
+    .参数 结果, 数据库结果
+    .参数 状态, 整数型
+
+    .如果真 (结果.错误 != "")
+        标准输出 (#标准错误设备, 结果.错误 + #换行符)
+        返回 (响应_错误 (#HTTP服务器错误, 结果.错误))
+    .如果真结束
+    返回 (响应_JSON ("{" + 文本_JSON字符串 ("data") + ":" + 结果.数据 + "}", 状态))
